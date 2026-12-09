@@ -2,6 +2,7 @@
 
 Aluno: Henrique Amaral
 Professor: LP Maia
+Repositório: https://github.com/thxggz/at-linux-redes-python-26t4
 
 Cada exercício está em uma pasta própria, com os scripts e uma pasta `evidencias/` com a saída real das execuções. As respostas, os resultados e as conclusões estão no `RELATORIO.md`.
 
