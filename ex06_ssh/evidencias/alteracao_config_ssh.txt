@@ -1,0 +1,77 @@
+Ex. 6 - Alteração controlada do sshd_config - 09/12/2026 19:30:56
+
+===== 1. Antes da alteração =====
+$ grep -n 'PasswordAuthentication' /etc/ssh/sshd_config
+78:#PasswordAuthentication yes
+102:# PasswordAuthentication.  Depending on your PAM configuration,
+106:# PAM authentication, then enable this but set PasswordAuthentication
+
+$ sshd -T | grep -i '^passwordauthentication'
+passwordauthentication yes
+
+$ ssh.exe -o PubkeyAuthentication=no kikea@172.20.146.107   (executado no Windows)
+kikea@172.20.146.107: Permission denied (publickey,password).
+
+===== 2. Backup do arquivo =====
+$ cp -p /etc/ssh/sshd_config /etc/ssh/sshd_config.bak_ex06
+
+$ ls -l /etc/ssh/sshd_config /etc/ssh/sshd_config.bak_ex06
+-rw-r--r-- 1 root root 4307 Oct  8 13:36 /etc/ssh/sshd_config
+-rw-r--r-- 1 root root 4307 Oct  8 13:36 /etc/ssh/sshd_config.bak_ex06
+
+$ sha256sum /etc/ssh/sshd_config /etc/ssh/sshd_config.bak_ex06
+f5f0b40412fd9a84b787d967efbcb576728d398e8d40d0d32c825004a04a4999  /etc/ssh/sshd_config
+f5f0b40412fd9a84b787d967efbcb576728d398e8d40d0d32c825004a04a4999  /etc/ssh/sshd_config.bak_ex06
+
+Rollback planejado (executado automaticamente se o script falhar em qualquer ponto):
+   1) cp -p /etc/ssh/sshd_config.bak_ex06 /etc/ssh/sshd_config
+   2) sshd -t                (valida a sintaxe antes de aplicar)
+   3) systemctl reload ssh   (reload não derruba as sessões abertas)
+   4) conferir com diff e sshd -T
+
+===== 3. Alteração (uma linha) =====
+$ sed -i 's/^#PasswordAuthentication yes/PasswordAuthentication no/' /etc/ssh/sshd_config
+
+$ diff /etc/ssh/sshd_config.bak_ex06 /etc/ssh/sshd_config
+78c78
+< #PasswordAuthentication yes
+---
+> PasswordAuthentication no
+
+$ sshd -t
+configuração válida
+
+$ systemctl reload ssh
+
+===== 4. Efeito observado =====
+$ sshd -T | grep -i '^passwordauthentication'
+passwordauthentication no
+
+$ ssh.exe -o PubkeyAuthentication=no kikea@172.20.146.107   (executado no Windows)
+kikea@172.20.146.107: Permission denied (publickey).
+
+$ ssh.exe -i at_redes_ed25519 kikea@172.20.146.107 'echo login com chave OK: $(whoami)@$(hostname)'   (executado no Windows)
+login com chave OK: kikea@KIKIN-NOTEBOOK
+
+$ journalctl -u ssh --since '2026-12-09 19:30:56' --no-pager | grep -E 'Reload|Received SIGHUP'
+Dec 09 19:30:56 KIKIN-NOTEBOOK systemd[1]: Reloading ssh.service - OpenBSD Secure Shell server...
+Dec 09 19:30:56 KIKIN-NOTEBOOK sshd[367]: Received SIGHUP; restarting.
+Dec 09 19:30:56 KIKIN-NOTEBOOK systemd[1]: Reloaded ssh.service - OpenBSD Secure Shell server.
+
+===== 5. Rollback =====
+$ cp -p /etc/ssh/sshd_config.bak_ex06 /etc/ssh/sshd_config
+
+$ sshd -t && echo 'configuração válida'
+configuração válida
+
+$ systemctl reload ssh
+
+Comparação com o backup:
+>>> sshd_config IGUAL ao original (diff vazio)
+
+$ sshd -T | grep -i '^passwordauthentication'
+passwordauthentication yes
+
+$ ssh.exe -o PubkeyAuthentication=no kikea@172.20.146.107   (executado no Windows)
+kikea@172.20.146.107: Permission denied (publickey,password).
+
