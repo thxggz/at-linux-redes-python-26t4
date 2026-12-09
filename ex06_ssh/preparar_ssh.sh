@@ -17,7 +17,7 @@ systemctl is-active ssh
 if [ ! -f "$CHAVE_PUB" ]; then
     "$SSH_KEYGEN_WIN" -q -t ed25519 -N "" -C "at-redes-ex06" -f "$CHAVE_WIN"
 fi
-echo "Chave pública do Windows: $(cat "$CHAVE_PUB")"
+echo "Chave pública do Windows: $(tr -d '\r' < "$CHAVE_PUB")"
 
 # 3. Autoriza a chave para o usuário do Linux (permissões que o sshd exige: 700 na pasta e 600 no arquivo)
 PASTA_SSH="/home/$USUARIO/.ssh"

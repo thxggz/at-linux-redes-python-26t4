@@ -1,0 +1,27 @@
+
+=== Cenário normal ===
+  conectado de 127.0.0.1:53806 para 127.0.0.1:9000
+  enviado: declarado=17 real=17 texto='Primeira mensagem'
+  resposta: {'status': 'ok', 'mensagem': 1, 'declarado': 17, 'recebido': 17, 'texto': 'Primeira mensagem'}
+  enviado: declarado=34 real=34 texto='Segunda mensagem, com acentuação'
+  resposta: {'status': 'ok', 'mensagem': 2, 'declarado': 34, 'recebido': 34, 'texto': 'Segunda mensagem, com acentuação'}
+  enviado: declarado=18 real=18 texto='Terceira e última'
+  resposta: {'status': 'ok', 'mensagem': 3, 'declarado': 18, 'recebido': 18, 'texto': 'Terceira e última'}
+  conexão encerrada
+
+=== Cenário maior ===
+  conectado de 127.0.0.1:53808 para 127.0.0.1:9000
+  enviado: declarado=30 real=30 texto='Mensagem correta antes do erro'
+  resposta: {'status': 'ok', 'mensagem': 1, 'declarado': 30, 'recebido': 30, 'texto': 'Mensagem correta antes do erro'}
+  enviado: declarado=30 real=25 texto='Ola servidor com framing!'
+  resposta: {'status': 'erro', 'codigo': 'TAMANHO_INCONSISTENTE', 'mensagem': 2, 'declarado': 30, 'recebido': 25, 'detalhe': 'faltaram 5 bytes (a conexão fechou ou nada mais chegou em 3 s)'}
+  conexão encerrada
+
+=== Cenário menor ===
+  conectado de 127.0.0.1:53812 para 127.0.0.1:9000
+  enviado: declarado=30 real=30 texto='Mensagem correta antes do erro'
+  resposta: {'status': 'ok', 'mensagem': 1, 'declarado': 30, 'recebido': 30, 'texto': 'Mensagem correta antes do erro'}
+  enviado: declarado=36 real=46 texto='Esta mensagem declara menos bytes do que envia'
+  resposta: {'status': 'ok', 'mensagem': 2, 'declarado': 36, 'recebido': 36, 'texto': 'Esta mensagem declara menos bytes do'}
+  resposta extra: {'status': 'erro', 'codigo': 'TAMANHO_INVALIDO', 'mensagem': 3, 'declarado': 544306533, 'maximo': 1024, 'detalhe': 'tamanho fora do limite; o fluxo foi descartado'}
+  conexão encerrada

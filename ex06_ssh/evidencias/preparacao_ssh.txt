@@ -3,4 +3,4 @@ Chave pública do Windows: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH/6XcIZJLzwLX18x
 total 12
 drwx------ 2 kikea kikea 4096 Dec  9 19:29 .
 drwxr-x--- 7 kikea kikea 4096 Dec  9 19:29 ..
--rw------- 1 kikea kikea   95 Dec  9 19:30 authorized_keys
+-rw------- 1 kikea kikea   95 Dec  9 19:32 authorized_keys

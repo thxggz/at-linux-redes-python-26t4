@@ -1,0 +1,33 @@
+Arquivo: evidencias/trafego_framing.pcap (80 pacotes, 3 conexões com dados)
+
+Conexão 127.0.0.1:53806 -> 9000  (81 bytes enviados pelo cliente, flags vistas: A FA PA S SA)
+  msg 1 [19:35:46.525] declarado=17 recebido=17 -> OK
+        dados: 'Primeira mensagem'
+        resposta do servidor: status=ok 
+  msg 2 [19:35:46.527] declarado=34 recebido=34 -> OK
+        dados: 'Segunda mensagem, com acentuação'
+        resposta do servidor: status=ok 
+  msg 3 [19:35:46.528] declarado=18 recebido=18 -> OK
+        dados: 'Terceira e última'
+        resposta do servidor: status=ok 
+
+Conexão 127.0.0.1:53808 -> 9000  (63 bytes enviados pelo cliente, flags vistas: A FA PA S SA)
+  msg 1 [19:35:46.528] declarado=30 recebido=30 -> OK
+        dados: 'Mensagem correta antes do erro'
+        resposta do servidor: status=ok 
+  msg 2 [19:35:46.529] declarado=30 recebido=25 -> INCONSISTENTE: faltam 5 bytes
+        dados: 'Ola servidor com framing!'
+        resposta do servidor: status=erro TAMANHO_INCONSISTENTE
+
+Conexão 127.0.0.1:53812 -> 9000  (84 bytes enviados pelo cliente, flags vistas: A FA PA S SA)
+  msg 1 [19:35:49.534] declarado=30 recebido=30 -> OK
+        dados: 'Mensagem correta antes do erro'
+        resposta do servidor: status=ok 
+  msg 2 [19:35:49.535] declarado=36 recebido=36 -> OK
+        dados: 'Esta mensagem declara menos bytes do'
+        resposta do servidor: status=ok 
+  msg 3 [19:35:49.535] declarado=544306533 recebido=6 -> INCONSISTENTE: declarado acima do máximo (1024)
+        dados: ' envia'
+        resposta do servidor: status=erro TAMANHO_INVALIDO
+
+Total de inconsistências encontradas no tráfego: 2

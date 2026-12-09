@@ -1,0 +1,13 @@
+[19:35:41.472] Servidor de framing aguardando em 127.0.0.1:9000 (máximo 1024 bytes por mensagem)
+[19:35:46.525] Conexão de 127.0.0.1:53806
+[19:35:46.526] 127.0.0.1:53806 msg 1: OK declarado=17 recebido=17 texto='Primeira mensagem'
+[19:35:46.527] 127.0.0.1:53806 msg 2: OK declarado=34 recebido=34 texto='Segunda mensagem, com acentuação'
+[19:35:46.528] 127.0.0.1:53806 msg 3: OK declarado=18 recebido=18 texto='Terceira e última'
+[19:35:46.528] 127.0.0.1:53806 encerrou o envio (fim do fluxo ou 3 s sem dados)
+[19:35:46.528] Conexão de 127.0.0.1:53808
+[19:35:46.529] 127.0.0.1:53808 msg 1: OK declarado=30 recebido=30 texto='Mensagem correta antes do erro'
+[19:35:49.532] 127.0.0.1:53808 msg 2: ERRO INCONSISTENTE declarado=30 recebido=25
+[19:35:49.534] Conexão de 127.0.0.1:53812
+[19:35:49.534] 127.0.0.1:53812 msg 1: OK declarado=30 recebido=30 texto='Mensagem correta antes do erro'
+[19:35:49.535] 127.0.0.1:53812 msg 2: OK declarado=36 recebido=36 texto='Esta mensagem declara menos bytes do'
+[19:35:49.537] 127.0.0.1:53812 msg 3: ERRO tamanho declarado inválido (544306533 bytes, máximo 1024)
