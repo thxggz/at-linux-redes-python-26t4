@@ -1,0 +1,46 @@
+===== evidencias/trace_sem_redirect.txt =====
+IPs recebidos do DNS pelo curl: 2a02:ec80:700:ed1a::1, 195.200.68.224
+Tentativa que falhou: Immediate connect fail for 2a02:ec80:700:ed1a::1: Network is unreachable
+
+Requisição 1
+  Método ......: GET
+  Host ........: www.wikipedia.org
+  Caminho .....: / (HTTP/1.1)
+  Status code .: 301
+  IP remoto ...: 195.200.68.224 porta 80
+  Headers principais da resposta:
+     content-length: 0
+     location: https://www.wikipedia.org/
+     server: HAProxy
+     connection: close
+
+===== evidencias/trace_com_redirect.txt =====
+IPs recebidos do DNS pelo curl: 2a02:ec80:700:ed1a::1, 195.200.68.224
+Tentativa que falhou: Immediate connect fail for 2a02:ec80:700:ed1a::1: Network is unreachable
+Tentativa que falhou: Immediate connect fail for 2a02:ec80:700:ed1a::1: Network is unreachable
+
+Requisição 1
+  Método ......: GET
+  Host ........: www.wikipedia.org
+  Caminho .....: / (HTTP/1.1)
+  Status code .: 301
+  IP remoto ...: 195.200.68.224 porta 80
+  Headers principais da resposta:
+     content-length: 0
+     location: https://www.wikipedia.org/
+     server: HAProxy
+     connection: close
+
+Requisição 2
+  Método ......: GET
+  Host ........: www.wikipedia.org
+  Caminho .....: / (HTTP/2)
+  Status code .: 200
+  IP remoto ...: 195.200.68.224 porta 443
+  Headers principais da resposta:
+     date: Wed, 09 Dec 2026 17:11:58 GMT
+     cache-control: s-maxage=86400, must-revalidate, max-age=3600
+     server: ATS/9.2.16
+     content-type: text/html
+     content-length: 119792
+

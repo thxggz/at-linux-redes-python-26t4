@@ -1,0 +1,32 @@
+* Host www.wikipedia.org:80 was resolved.
+* IPv6: 2a02:ec80:700:ed1a::1
+* IPv4: 195.200.68.224
+*   Trying [2a02:ec80:700:ed1a::1]:80...
+* Immediate connect fail for 2a02:ec80:700:ed1a::1: Network is unreachable
+*   Trying 195.200.68.224:80...
+* Established connection to www.wikipedia.org (195.200.68.224 port 80) from 172.20.146.107 port 54334 
+* using HTTP/1.x
+=> Send header, 81 bytes (0x51)
+0000: GET / HTTP/1.1
+0010: Host: www.wikipedia.org
+0029: User-Agent: curl/8.18.0
+0042: Accept: */*
+004f: 
+* Request completely sent off
+<= Recv header, 32 bytes (0x20)
+0000: HTTP/1.1 301 Moved Permanently
+<= Recv header, 19 bytes (0x13)
+0000: content-length: 0
+<= Recv header, 38 bytes (0x26)
+0000: location: https://www.wikipedia.org/
+<= Recv header, 17 bytes (0x11)
+0000: server: HAProxy
+<= Recv header, 21 bytes (0x15)
+0000: x-cache: cp7002 int
+<= Recv header, 25 bytes (0x19)
+0000: x-cache-status: int-tls
+<= Recv header, 19 bytes (0x13)
+0000: connection: close
+<= Recv header, 2 bytes (0x2)
+0000: 
+* shutting down connection #0

@@ -1,0 +1,27 @@
+===== evidencias/trace_sem_redirect.txt =====
+Host do teste: www.wikipedia.org
+Registro A: ['195.200.68.224'] (nome canônico: dyna.wikimedia.org., TTL 151 s)
+Registro AAAA: ['2a02:ec80:700:ed1a::1'] (nome canônico: dyna.wikimedia.org., TTL 180 s)
+IPs recebidos pelo curl ...: ['195.200.68.224', '2a02:ec80:700:ed1a::1']
+IPs do dnspython (A+AAAA) .: ['195.200.68.224', '2a02:ec80:700:ed1a::1']
+Mesmo conjunto de IPs? SIM
+Conexões:
+  GET www.wikipedia.org/ -> 195.200.68.224 porta 80 (status 301) -> registro A (IPv4)
+Falha registrada no trace: Immediate connect fail for 2a02:ec80:700:ed1a::1: Network is unreachable
+
+===== evidencias/trace_com_redirect.txt =====
+Host do teste: www.wikipedia.org
+Registro A: ['195.200.68.224'] (nome canônico: dyna.wikimedia.org., TTL 151 s)
+Registro AAAA: ['2a02:ec80:700:ed1a::1'] (nome canônico: dyna.wikimedia.org., TTL 180 s)
+IPs recebidos pelo curl ...: ['195.200.68.224', '2a02:ec80:700:ed1a::1']
+IPs do dnspython (A+AAAA) .: ['195.200.68.224', '2a02:ec80:700:ed1a::1']
+Mesmo conjunto de IPs? SIM
+Conexões:
+  GET www.wikipedia.org/ -> 195.200.68.224 porta 80 (status 301) -> registro A (IPv4)
+  GET www.wikipedia.org/ -> 195.200.68.224 porta 443 (status 200) -> registro A (IPv4)
+Falha registrada no trace: Immediate connect fail for 2a02:ec80:700:ed1a::1: Network is unreachable
+Falha registrada no trace: Immediate connect fail for 2a02:ec80:700:ed1a::1: Network is unreachable
+
+===== Resumo =====
+evidencias/trace_sem_redirect.txt: 1 requisição(ões), 1 conexão(ões) (portas 80), IPs usados: ['195.200.68.224'], mesmos IPs no curl e no dnspython: sim, falhas IPv6: 1
+evidencias/trace_com_redirect.txt: 2 requisição(ões), 2 conexão(ões) (portas 80, 443), IPs usados: ['195.200.68.224'], mesmos IPs no curl e no dnspython: sim, falhas IPv6: 2

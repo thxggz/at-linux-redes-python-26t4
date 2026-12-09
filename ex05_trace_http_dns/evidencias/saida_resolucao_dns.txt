@@ -1,0 +1,4 @@
+Servidor DNS usado: ['10.255.255.254']
+Resolvendo www.wikipedia.org
+Registro A: ['195.200.68.224'] (nome canônico: dyna.wikimedia.org., TTL 151 s)
+Registro AAAA: ['2a02:ec80:700:ed1a::1'] (nome canônico: dyna.wikimedia.org., TTL 180 s)

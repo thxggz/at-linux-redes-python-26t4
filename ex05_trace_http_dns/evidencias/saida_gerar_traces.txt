@@ -1,0 +1,10 @@
+Trace 1 - sem seguir redirecionamento:
+$ curl --trace-ascii trace_sem_redirect.txt -o /dev/null http://www.wikipedia.org/
+   status: 301 | IP remoto: 195.200.68.224:80 | redirecionamentos seguidos: 0 | URL final: http://www.wikipedia.org/
+
+Trace 2 - seguindo o redirecionamento (-L):
+$ curl -L --trace-ascii trace_com_redirect.txt -o /dev/null http://www.wikipedia.org/
+   status: 200 | IP remoto: 195.200.68.224:443 | redirecionamentos seguidos: 1 | URL final: https://www.wikipedia.org/
+
+-rwxrwxrwx 1 kikea kikea 150186 Dec  9 19:28 /mnt/c/Users/kikea/at-redes-python-normal/ex05_trace_http_dns/evidencias/trace_com_redirect.txt
+-rwxrwxrwx 1 kikea kikea   1028 Dec  9 19:28 /mnt/c/Users/kikea/at-redes-python-normal/ex05_trace_http_dns/evidencias/trace_sem_redirect.txt
