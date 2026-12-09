@@ -1,0 +1,29 @@
+Capturando na interface eth0 (172.20.146.107) com filtro 'tcp or udp' por 30 segundos...
+
+===== RESUMO (evidencias/captura_eth0.pcap) =====
+Pacotes capturados: 234 (234 IPv4) entre 19:45:39.669 e 19:45:56.874
+Bytes no total: 256915
+TCP: 221 pacotes / 255077 bytes   UDP: 13 pacotes / 1838 bytes
+Enviados por 172.20.146.107: 129   recebidos: 105
+Serviços mais vistos: TCP/443=152, TCP/80=51, UDP/53=8, UDP/123=4, TCP/21=1
+
+===== PARES DE COMUNICAÇÃO (top 5 conversas por pacotes) =====
+  142.251.154.119 <-> 172.20.146.107    79 pacotes  105162 bytes   (46 enviados por 142.251.154.119 / 33 enviados por 172.20.146.107)
+          1.1.1.1 <-> 172.20.146.107    58 pacotes    6497 bytes   (24 enviados por 1.1.1.1 / 34 enviados por 172.20.146.107)
+   172.20.146.107 <-> 195.200.68.224    47 pacotes  132701 bytes   (26 enviados por 172.20.146.107 / 21 enviados por 195.200.68.224)
+    104.20.26.136 <-> 172.20.146.107    25 pacotes   10069 bytes   (11 enviados por 104.20.26.136 / 14 enviados por 172.20.146.107)
+     172.20.144.1 <-> 172.20.146.107    20 pacotes    1480 bytes   (0 enviados por 172.20.144.1 / 20 enviados por 172.20.146.107)
+  Total de conversas distintas: 8
+
+===== PADRÕES REPETITIVOS (mesma coisa 3 vezes ou mais) =====
+  Conexão TCP repetida: 5 SYN para 1.1.1.1:80
+  Consulta DNS repetida: 4x 'example.org.' tipo A para o servidor 1.1.1.1
+
+===== ANOMALIA: SYN para 10 ou mais portas diferentes do mesmo destino (varredura) =====
+  ANOMALIA: 172.20.146.107 -> 172.20.144.1: 20 portas diferentes em 5.8 s (19:45:51.104 a 19:45:56.874)
+  portas: [21, 22, 23, 25, 53, 80, 110, 135, 139, 143, 443, 445, 993, 995, 1433, 3306, 3389, 5432, 5900, 8080]
+  respostas: 0 abertas (SYN+ACK) [], 0 fechadas (RST), 20 sem resposta (filtradas)
+  normal: 172.20.146.107 -> 104.20.26.136 usou 1 porta(s) [443]
+  normal: 172.20.146.107 -> 195.200.68.224 usou 1 porta(s) [443]
+  normal: 172.20.146.107 -> 142.251.154.119 usou 1 porta(s) [443]
+  normal: 172.20.146.107 -> 1.1.1.1 usou 1 porta(s) [80]

@@ -1,0 +1,36 @@
+== 1. Navegação normal: HTTPS para 3 sites ==
+https://example.org/ -> HTTP 200 via 104.20.26.136:443
+https://www.wikipedia.org/ -> HTTP 200 via 195.200.68.224:443
+https://www.google.com/ -> HTTP 200 via 142.251.154.119:443
+== 2. Padrão repetitivo: mesma consulta DNS 4 vezes direto no 1.1.1.1 ==
+consulta 1: 172.66.157.237 104.20.26.136 
+consulta 2: 172.66.157.237 104.20.26.136 
+consulta 3: 172.66.157.237 104.20.26.136 
+consulta 4: 104.20.26.136 172.66.157.237 
+== 3. Padrão repetitivo: 5 conexões seguidas ao mesmo serviço (como um monitor de disponibilidade) ==
+conexão 1 -> HTTP 301 via 1.1.1.1:80
+conexão 2 -> HTTP 301 via 1.1.1.1:80
+conexão 3 -> HTTP 301 via 1.1.1.1:80
+conexão 4 -> HTTP 301 via 1.1.1.1:80
+conexão 5 -> HTTP 301 via 1.1.1.1:80
+== 4. Anomalia: tentativa de conexão em 20 portas do gateway 172.20.144.1 (varredura) ==
+porta 21: fechada ou sem resposta
+porta 22: fechada ou sem resposta
+porta 23: fechada ou sem resposta
+porta 25: fechada ou sem resposta
+porta 53: fechada ou sem resposta
+porta 80: fechada ou sem resposta
+porta 110: fechada ou sem resposta
+porta 135: fechada ou sem resposta
+porta 139: fechada ou sem resposta
+porta 143: fechada ou sem resposta
+porta 443: fechada ou sem resposta
+porta 445: fechada ou sem resposta
+porta 993: fechada ou sem resposta
+porta 995: fechada ou sem resposta
+porta 1433: fechada ou sem resposta
+porta 3306: fechada ou sem resposta
+porta 3389: fechada ou sem resposta
+porta 5432: fechada ou sem resposta
+porta 5900: fechada ou sem resposta
+porta 8080: fechada ou sem resposta
