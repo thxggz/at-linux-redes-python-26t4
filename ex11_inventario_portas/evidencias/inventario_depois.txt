@@ -1,0 +1,45 @@
+===== Mitigação: http.server reiniciado com --bind 127.0.0.1 =====
+$ ss -tlnp '( sport = :8000 )'
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                          
+LISTEN 0      5          127.0.0.1:8000      0.0.0.0:*    users:(("python3",pid=570,fd=3))
+
+===== Nova varredura no IP da eth0: só a porta 22 continua acessível pela rede =====
+
+===== Alvo 172.20.146.107 =====
+Comando: nmap -oX - -p 1-10000 -sT -sV 172.20.146.107
+Tempo: 0.78 s
+Host 172.20.146.107: up | faixa 1-10000 | portas listadas pelo nmap: 1 (as que não aparecem estão fechadas)
+porta  estado   serviço   produto / versão
+22     open     ssh       OpenSSH 10.2p1 Ubuntu 2ubuntu3.8 Ubuntu Linux; protocol 2.0
+Correlação com o sistema (ss -tlnp):
+  22/tcp -> 0.0.0.0:22 users:(("sshd",pid=377,fd=3),("systemd",pid=1,fd=73))
+  22/tcp -> [::]:22 users:(("sshd",pid=377,fd=4),("systemd",pid=1,fd=74))
+
+===== Conferência das duas portas no IP da eth0 (8000 agora fechada) =====
+
+===== Alvo 172.20.146.107 =====
+Comando: nmap -oX - -p 22,8000 -sT -sV 172.20.146.107
+Tempo: 0.67 s
+Host 172.20.146.107: up | faixa 22,8000 | portas listadas pelo nmap: 2 (as que não aparecem estão fechadas)
+porta  estado   serviço   produto / versão
+22     open     ssh       OpenSSH 10.2p1 Ubuntu 2ubuntu3.8 Ubuntu Linux; protocol 2.0
+8000   closed   http-alt  
+Correlação com o sistema (ss -tlnp):
+  22/tcp -> 0.0.0.0:22 users:(("sshd",pid=377,fd=3),("systemd",pid=1,fd=73))
+  22/tcp -> [::]:22 users:(("sshd",pid=377,fd=4),("systemd",pid=1,fd=74))
+
+===== Uso local continua funcionando =====
+
+===== Alvo 127.0.0.1 =====
+Comando: nmap -oX - -p 8000 -sT -sV 127.0.0.1
+Tempo: 6.21 s
+Host 127.0.0.1: up | faixa 8000 | portas listadas pelo nmap: 1 (as que não aparecem estão fechadas)
+porta  estado   serviço   produto / versão
+8000   open     http      SimpleHTTPServer 0.6 Python 3.14.4
+Correlação com o sistema (ss -tlnp):
+  8000/tcp -> 127.0.0.1:8000 users:(("python3",pid=570,fd=3))
+
+===== O Windows não consegue mais acessar =====
+$ /mnt/c/Windows/System32/curl.exe -sS -m 3 http://172.20.146.107:8000/ 2>&1 | tr -d '\r'
+curl: (7) Failed to connect to 172.20.146.107:8000 after 2015 ms: Could not connect to server
+

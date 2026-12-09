@@ -1,0 +1,26 @@
+===== Correlação das portas 22 e 8000 com ss, lsof e netstat =====
+$ ss -tlnp '( sport = :22 or sport = :8000 )'
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                                               
+LISTEN 0      4096         0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=377,fd=3),("systemd",pid=1,fd=73))
+LISTEN 0      5            0.0.0.0:8000      0.0.0.0:*    users:(("python3",pid=507,fd=3))                     
+LISTEN 0      4096            [::]:22           [::]:*    users:(("sshd",pid=377,fd=4),("systemd",pid=1,fd=74))
+
+$ lsof -nP -iTCP:22 -iTCP:8000 -sTCP:LISTEN
+COMMAND PID USER FD   TYPE DEVICE SIZE/OFF NODE NAME
+systemd   1 root 73u  IPv4   3010      0t0  TCP *:22 (LISTEN)
+systemd   1 root 74u  IPv6  39569      0t0  TCP *:22 (LISTEN)
+sshd    377 root  3u  IPv4   3010      0t0  TCP *:22 (LISTEN)
+sshd    377 root  4u  IPv6  39569      0t0  TCP *:22 (LISTEN)
+python3 507 root  3u  IPv4  10964      0t0  TCP *:8000 (LISTEN)
+
+$ netstat -tlnp | grep -E ':(22|8000) '
+tcp        0      0 0.0.0.0:22              0.0.0.0:*               LISTEN      1/init              
+tcp        0      0 0.0.0.0:8000            0.0.0.0:*               LISTEN      507/python3         
+tcp6       0      0 :::22                   :::*                    LISTEN      1/init              
+
+$ pgrep -a sshd
+377 sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups
+
+$ pgrep -a -f http.server
+507 python3 -m http.server 8000 --directory /mnt/c/Users/kikea/at-redes-python-normal/ex11_inventario_portas
+

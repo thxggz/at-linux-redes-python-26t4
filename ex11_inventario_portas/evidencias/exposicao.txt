@@ -1,0 +1,14 @@
+===== Exposição: outra máquina (o Windows) acessa a porta 8000 pela rede e lista os arquivos =====
+$ /mnt/c/Windows/System32/curl.exe -sS -m 3 http://172.20.146.107:8000/ | tr -d '\r' | grep -E '<title>|<li>'
+<title>Directory listing for /</title>
+<li><a href="evidencias/">evidencias/</a></li>
+<li><a href="inventario_nmap.py">inventario_nmap.py</a></li>
+<li><a href="rodar_ex11.sh">rodar_ex11.sh</a></li>
+
+(e baixa qualquer arquivo da pasta, sem senha:)
+$ /mnt/c/Windows/System32/curl.exe -sS -m 3 http://172.20.146.107:8000/rodar_ex11.sh | tr -d '\r' | head -4
+#!/bin/bash
+# Ex. 11 - Inventário de portas do próprio host, correlação com ss/lsof/netstat,
+# exposição excessiva e mitigação (com nova varredura para comprovar)
+# Executar como root: sudo bash rodar_ex11.sh
+

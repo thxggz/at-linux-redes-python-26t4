@@ -1,0 +1,36 @@
+===== 1. Portas em escuta antes da varredura =====
+$ ss -tlnp
+State  Recv-Q Send-Q  Local Address:Port Peer Address:PortProcess                                               
+LISTEN 0      1000   10.255.255.254:53        0.0.0.0:*                                                         
+LISTEN 0      4096          0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=377,fd=3),("systemd",pid=1,fd=73))
+LISTEN 0      4096       127.0.0.54:53        0.0.0.0:*    users:(("systemd-resolve",pid=79,fd=19))             
+LISTEN 0      4096    127.0.0.53%lo:53        0.0.0.0:*    users:(("systemd-resolve",pid=79,fd=17))             
+LISTEN 0      5             0.0.0.0:8000      0.0.0.0:*    users:(("python3",pid=507,fd=3))                     
+LISTEN 0      4096             [::]:22           [::]:*    users:(("sshd",pid=377,fd=4),("systemd",pid=1,fd=74))
+
+===== 2. Varredura com python-nmap (loopback e IP da eth0) =====
+
+===== Alvo 127.0.0.1 =====
+Comando: nmap -oX - -p 1-10000 -sT -sV 127.0.0.1
+Tempo: 6.34 s
+Host 127.0.0.1: up | faixa 1-10000 | portas listadas pelo nmap: 2 (as que não aparecem estão fechadas)
+porta  estado   serviço   produto / versão
+22     open     ssh       OpenSSH 10.2p1 Ubuntu 2ubuntu3.8 Ubuntu Linux; protocol 2.0
+8000   open     http      SimpleHTTPServer 0.6 Python 3.14.4
+Correlação com o sistema (ss -tlnp):
+  22/tcp -> 0.0.0.0:22 users:(("sshd",pid=377,fd=3),("systemd",pid=1,fd=73))
+  22/tcp -> [::]:22 users:(("sshd",pid=377,fd=4),("systemd",pid=1,fd=74))
+  8000/tcp -> 0.0.0.0:8000 users:(("python3",pid=507,fd=3))
+
+===== Alvo 172.20.146.107 =====
+Comando: nmap -oX - -p 1-10000 -sT -sV 172.20.146.107
+Tempo: 6.81 s
+Host 172.20.146.107: up | faixa 1-10000 | portas listadas pelo nmap: 2 (as que não aparecem estão fechadas)
+porta  estado   serviço   produto / versão
+22     open     ssh       OpenSSH 10.2p1 Ubuntu 2ubuntu3.8 Ubuntu Linux; protocol 2.0
+8000   open     http      SimpleHTTPServer 0.6 Python 3.14.4
+Correlação com o sistema (ss -tlnp):
+  22/tcp -> 0.0.0.0:22 users:(("sshd",pid=377,fd=3),("systemd",pid=1,fd=73))
+  22/tcp -> [::]:22 users:(("sshd",pid=377,fd=4),("systemd",pid=1,fd=74))
+  8000/tcp -> 0.0.0.0:8000 users:(("python3",pid=507,fd=3))
+  ALERTA DE EXPOSIÇÃO: porta 8000 (http) acessível por 172.20.146.107, fora da lista esperada [22]
