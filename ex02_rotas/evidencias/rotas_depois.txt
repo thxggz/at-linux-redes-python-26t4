@@ -1,0 +1,2 @@
+default via 172.20.144.1 dev eth0 proto kernel 
+172.20.144.0/20 dev eth0 proto kernel scope link src 172.20.146.107 
