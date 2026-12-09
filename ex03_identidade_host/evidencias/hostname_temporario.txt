@@ -1,0 +1,55 @@
+Ex. 3 - Hostname temporário - 09/12/2026 19:22:01
+
+===== 1. Antes da alteração =====
+$ hostname
+KIKIN-NOTEBOOK
+
+$ hostnamectl status
+ Static hostname: KIKIN-NOTEBOOK
+       Icon name: computer-container
+         Chassis: container ☐
+      Machine ID: 5006c0a0407941a6b21aa56e6d69c999
+         Boot ID: 6d0c19bc987a466684a2d33fd899b557
+  Virtualization: wsl
+Operating System: Ubuntu 26.04 LTS
+          Kernel: Linux 6.6.87.2-microsoft-standard-WSL2
+    Architecture: x86-64
+
+$ cat /etc/hostname
+KIKIN-NOTEBOOK
+
+===== 2. Alteração temporária =====
+$ hostname at-redes-lab
+
+===== 3. Depois da alteração =====
+$ hostname
+at-redes-lab
+
+$ uname -n
+at-redes-lab
+
+$ hostnamectl status | head -3
+Transient hostname: at-redes-lab
+   Static hostname: KIKIN-NOTEBOOK
+         Icon name: computer-container
+
+O /etc/hostname (nome permanente) não mudou, então a alteração é temporária:
+$ cat /etc/hostname
+KIKIN-NOTEBOOK
+
+Efeito colateral: o nome novo não existe no /etc/hosts nem no DNS
+$ getent ahostsv4 at-redes-lab || echo 'nome at-redes-lab NÃO resolvido'
+nome at-redes-lab NÃO resolvido
+
+===== 4. Volta ao nome original =====
+$ hostname KIKIN-NOTEBOOK
+
+$ hostname
+KIKIN-NOTEBOOK
+
+$ hostnamectl status | head -3
+ Static hostname: KIKIN-NOTEBOOK
+       Icon name: computer-container
+         Chassis: container ☐
+
+>>> hostname voltou ao original (KIKIN-NOTEBOOK)
