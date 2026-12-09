@@ -1,4 +1,4 @@
-Ex. 3 - Evidências de DHCP - 09/12/2026 19:22:33
+Ex. 3 - Evidências de DHCP - 09/12/2026 19:24:04
 
 ===== 1. Linux (WSL): de onde veio a configuração da eth0? =====
 Endereço obtido por DHCP aparece como 'dynamic' e com valid_lft em segundos.
@@ -26,8 +26,8 @@ ls: cannot access '/var/lib/dhcp': No such file or directory
 ls: cannot access '/var/lib/NetworkManager': No such file or directory
 /run/systemd/netif/leases:
 total 0
-drwxr-xr-x 2 systemd-network systemd-network 40 Dec  9 19:22 .
-drwxr-xr-x 4 systemd-network systemd-network 80 Dec  9 19:22 ..
+drwxr-xr-x 2 systemd-network systemd-network 40 Dec  9 19:24 .
+drwxr-xr-x 4 systemd-network systemd-network 80 Dec  9 19:24 ..
 
 $ pgrep -l 'dhclient|dhcpcd|udhcpc|NetworkManager' || echo 'nenhum cliente DHCP em execução'
 nenhum cliente DHCP em execução
@@ -48,7 +48,7 @@ nameserver 10.255.255.254
 Teste: um DHCPDISCOVER em broadcast na eth0 para ver se existe servidor DHCP na rede do WSL.
 (o script só pergunta e mostra as ofertas; o aviso 'No targets' é normal porque não é uma varredura de hosts)
 $ nmap --script broadcast-dhcp-discover -e eth0 | tee /tmp/dhcp_discover.txt
-Starting Nmap 7.98 ( https://nmap.org ) at 2026-12-09 19:22 -0300
+Starting Nmap 7.98 ( https://nmap.org ) at 2026-12-09 19:24 -0300
 WARNING: No targets were specified, so 0 hosts scanned.
 Nmap done: 0 IP addresses (0 hosts up) scanned in 10.12 seconds
 
@@ -64,12 +64,12 @@ Adaptador de Rede sem Fio Wi-Fi:
    DHCP Habilitado . . . . . . . . . . . . . . : Sim
    Configuração Automática Habilitada. . . . . : Sim
    Concessão Obtida. . . . . . . . . . . . . . : quarta-feira, 9 de dezembro de 2026 18:53:04
-   Concessão Expira. . . . . . . . . . . . . . : quarta-feira, 9 de dezembro de 2026 19:53:03
+   Concessão Expira. . . . . . . . . . . . . . : quarta-feira, 9 de dezembro de 2026 20:23:04
    Endereço IPv6 de link local . . . . . . . . : fe80::df82:8a3a:7026:485%3(Preferencial) 
    Endereço IPv4. . . . . . . .  . . . . . . . : 192.168.0.12(Preferencial) 
    Máscara de Sub-rede . . . . . . . . . . . . : 255.255.255.0
    Concessão Obtida. . . . . . . . . . . . . . : quarta-feira, 9 de dezembro de 2026 18:53:04
-   Concessão Expira. . . . . . . . . . . . . . : quarta-feira, 9 de dezembro de 2026 19:53:03
+   Concessão Expira. . . . . . . . . . . . . . : quarta-feira, 9 de dezembro de 2026 20:23:03
    Gateway Padrão. . . . . . . . . . . . . . . : fe80::[link-local do roteador ocultado]
                                                  192.168.0.1
    Servidor DHCP . . . . . . . . . . . . . . . : 192.168.0.1

@@ -44,7 +44,7 @@ executar() {
     echo "===== 2. Host Windows: lease DHCP real recebida do roteador de casa ====="
     echo "Trecho do adaptador Wi-Fi (sem MAC e sem os IPv6 globais do host):"
     echo "\$ ipconfig.exe /all"
-    "$IPCONFIG" /all | iconv -f CP850 -t UTF-8 \
+    "$IPCONFIG" /all | iconv -f CP850 -t UTF-8 | tr -d '\r' \
         | sed -n '/Adaptador de Rede sem Fio Wi-Fi:/,/^Adaptador/p' | sed '$d' \
         | grep -v -E "Endereço Físico|Endereço IPv6 \.|Temporário|DUID|IAID"
 }
