@@ -1,0 +1,7 @@
+# ambiente virtual (criar com: sudo bash setup/instalar_dependencias.sh)
+venv/
+__pycache__/
+
+# planejamento e material de estudo (não fazem parte da entrega)
+_planejamento/
+_estudo/

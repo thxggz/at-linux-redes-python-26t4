@@ -1,0 +1,4 @@
+dnspython
+scapy
+python-nmap
+psutil

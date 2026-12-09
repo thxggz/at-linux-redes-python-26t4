@@ -1,0 +1,219 @@
+Runbook de conectividade - execução em 09/12/2026 19:18:05
+Host: KIKIN-NOTEBOOK | Kernel: 6.6.87.2-microsoft-standard-WSL2
+Interface da rota default: eth0 | IPv4: 172.20.146.107 | Gateway: 172.20.144.1
+
+==================================================================
+Etapa 1 - Hostname do host
+==================================================================
+$ hostname
+KIKIN-NOTEBOOK
+
+$ hostnamectl
+ Static hostname: KIKIN-NOTEBOOK
+       Icon name: computer-container
+         Chassis: container ☐
+      Machine ID: 5006c0a0407941a6b21aa56e6d69c999
+         Boot ID: 9859462647c14974b6ee22e4718bf6cc
+  Virtualization: wsl
+Operating System: Ubuntu 26.04 LTS
+          Kernel: Linux 6.6.87.2-microsoft-standard-WSL2
+    Architecture: x86-64
+
+$ grep -w $(hostname) /etc/hosts
+127.0.1.1	KIKIN-NOTEBOOK.localdomain	KIKIN-NOTEBOOK
+
+$ getent ahostsv4 $(hostname)
+127.0.1.1       STREAM KIKIN-NOTEBOOK.localdomain
+127.0.1.1       DGRAM  
+127.0.1.1       RAW    
+
+>>> [PASSOU] hostname definido e resolvido localmente para um IPv4
+
+==================================================================
+Etapa 2 - Interface de rede e endereço IPv4
+==================================================================
+$ ip -br link
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+eth0             UP             00:15:5d:ac:5a:47 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+
+$ ip -4 addr show
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet 10.255.255.254/32 brd 10.255.255.254 scope global lo
+       valid_lft forever preferred_lft forever
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1280 qdisc mq state UP group default qlen 1000
+    altname enx00155dac5a47
+    inet 172.20.146.107/20 brd 172.20.159.255 scope global eth0
+       valid_lft forever preferred_lft forever
+
+>>> [PASSOU] eth0 está UP e possui endereço IPv4
+
+==================================================================
+Etapa 3 - Pilha TCP/IP local (ping no loopback e no próprio IP)
+==================================================================
+$ ping -c 2 -W 1 127.0.0.1
+PING 127.0.0.1 (127.0.0.1) 56(84) bytes of data.
+64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.074 ms
+64 bytes from 127.0.0.1: icmp_seq=2 ttl=64 time=0.053 ms
+
+--- 127.0.0.1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1010ms
+rtt min/avg/max/mdev = 0.053/0.063/0.074/0.010 ms
+
+$ ping -c 2 -W 1 172.20.146.107
+PING 172.20.146.107 (172.20.146.107) 56(84) bytes of data.
+64 bytes from 172.20.146.107: icmp_seq=1 ttl=64 time=0.038 ms
+64 bytes from 172.20.146.107: icmp_seq=2 ttl=64 time=0.060 ms
+
+--- 172.20.146.107 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1022ms
+rtt min/avg/max/mdev = 0.038/0.049/0.060/0.011 ms
+
+>>> [PASSOU] o host responde no loopback e no próprio IPv4 (0% de perda)
+
+==================================================================
+Etapa 4 - IPv6 local (loopback ::1 e link-local fe80::)
+==================================================================
+$ ip -6 addr show
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 state UNKNOWN qlen 1000
+    inet6 ::1/128 scope host proto kernel_lo 
+       valid_lft forever preferred_lft forever
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1280 state UP qlen 1000
+    inet6 fe80::215:5dff:feac:5a47/64 scope link proto kernel_ll 
+       valid_lft forever preferred_lft forever
+
+$ ping -6 -c 2 -W 1 ::1
+PING ::1 (::1) 56 data bytes
+64 bytes from ::1: icmp_seq=1 ttl=64 time=0.023 ms
+64 bytes from ::1: icmp_seq=2 ttl=64 time=0.238 ms
+
+--- ::1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1017ms
+rtt min/avg/max/mdev = 0.023/0.130/0.238/0.107 ms
+
+>>> [PASSOU] IPv6 habilitado: ::1 responde e eth0 tem endereço link-local
+
+==================================================================
+Etapa 5 - IPv6 global (endereço global, rota default IPv6 e saída para a internet)
+==================================================================
+$ ip -6 addr show scope global
+
+$ ip -6 route show default
+
+$ ping -6 -c 2 -W 2 2001:4860:4860::8888
+ping: connect: Network is unreachable
+
+>>> [FALHOU] existe IPv6 global, rota default IPv6 e o ping IPv6 externo responde
+
+==================================================================
+Etapa 6 - Rota default
+==================================================================
+$ ip route
+default via 172.20.144.1 dev eth0 proto kernel 
+172.20.144.0/20 dev eth0 proto kernel scope link src 172.20.146.107 
+
+$ ip route show default
+default via 172.20.144.1 dev eth0 proto kernel 
+
+>>> [PASSOU] existe exatamente uma rota default (via 172.20.144.1 dev eth0)
+
+==================================================================
+Etapa 7 - Gateway alcançável
+==================================================================
+$ ping -c 2 -W 1 172.20.144.1
+PING 172.20.144.1 (172.20.144.1) 56(84) bytes of data.
+
+--- 172.20.144.1 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1009ms
+
+
+$ ip neigh show 172.20.144.1
+172.20.144.1 dev eth0 lladdr 00:15:5d:2b:d9:3a REACHABLE 
+
+>>> [PASSOU] o gateway responde ao ping ou tem o MAC resolvido na tabela ARP (ip neigh)
+
+==================================================================
+Etapa 8 - Saída para fora da rede usando só IP (sem DNS)
+==================================================================
+$ ping -c 2 -W 2 8.8.8.8
+PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=114 time=21.5 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=114 time=22.5 ms
+
+--- 8.8.8.8 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1002ms
+rtt min/avg/max/mdev = 21.465/21.974/22.484/0.509 ms
+
+>>> [PASSOU] 8.8.8.8 responde: a rota default leva o tráfego para fora
+
+==================================================================
+Etapa 9 - Configuração de DNS
+==================================================================
+$ cat /etc/resolv.conf
+# This file was automatically generated by WSL. To stop automatic generation of this file, add the following entry to /etc/wsl.conf:
+# [network]
+# generateResolvConf = false
+nameserver 10.255.255.254
+search [domínio da VPN do Windows ocultado] home
+
+$ resolvectl dns
+Global: 10.255.255.254
+Link 2 (eth0):
+
+>>> [PASSOU] existe pelo menos um servidor DNS configurado
+
+==================================================================
+Etapa 10 - Resolução DNS
+==================================================================
+$ dig +short example.org A
+172.66.157.237
+104.20.26.136
+
+$ dig +short example.org AAAA
+2606:4700:10::6814:1a88
+2606:4700:10::ac42:9ded
+
+$ getent ahosts example.org
+172.66.157.237  STREAM example.org
+172.66.157.237  DGRAM  
+172.66.157.237  RAW    
+104.20.26.136   STREAM 
+104.20.26.136   DGRAM  
+104.20.26.136   RAW    
+2606:4700:10::6814:1a88 STREAM 
+2606:4700:10::6814:1a88 DGRAM  
+2606:4700:10::6814:1a88 RAW    
+2606:4700:10::ac42:9ded STREAM 
+2606:4700:10::ac42:9ded DGRAM  
+2606:4700:10::ac42:9ded RAW    
+
+>>> [PASSOU] o DNS devolve pelo menos um registro A para example.org
+
+==================================================================
+Etapa 11 - Acesso por nome (DNS + rota + TCP juntos)
+==================================================================
+$ curl -s -o /dev/null --max-time 5 -w 'status HTTP: %{http_code} | IP remoto: %{remote_ip}\n' http://example.org/
+status HTTP: 200 | IP remoto: 172.66.157.237
+
+>>> [PASSOU] conexão TCP na porta 80 de example.org devolveu HTTP 200
+
+==================================================================
+Etapa 12 - Portas TCP em escuta
+==================================================================
+$ ss -tlnp
+State  Recv-Q Send-Q  Local Address:Port Peer Address:PortProcess                                  
+LISTEN 0      4096       127.0.0.54:53        0.0.0.0:*    users:(("systemd-resolve",pid=79,fd=19))
+LISTEN 0      4096    127.0.0.53%lo:53        0.0.0.0:*    users:(("systemd-resolve",pid=79,fd=17))
+LISTEN 0      4096          0.0.0.0:22        0.0.0.0:*    users:(("systemd",pid=1,fd=76))         
+LISTEN 0      1000   10.255.255.254:53        0.0.0.0:*                                            
+LISTEN 0      4096             [::]:22           [::]:*    users:(("systemd",pid=1,fd=77))         
+
+Portas em escuta: 22 53 
+Portas esperadas: 22 53
+Portas inesperadas: nenhuma
+>>> [PASSOU] todas as portas em escuta são serviços esperados (22 53)
+
+==================================================================
+RESUMO: 11 etapas PASSARAM e 1 FALHARAM
+==================================================================
