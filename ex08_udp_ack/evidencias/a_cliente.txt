@@ -1,0 +1,16 @@
+[19:37:34.019] Cliente UDP -> 127.0.0.1:5000 | mensagens=5 timeout=1.0s tentativas=3
+[19:37:34.019] ID 1: ENVIO ORIGINAL '1:Mensagem 1'
+[19:37:34.019] ID 1: CONFIRMAÇÃO RECEBIDA (ACK:1) na tentativa 1
+[19:37:34.019] ID 2: ENVIO ORIGINAL '2:Mensagem 2'
+[19:37:34.020] ID 2: CONFIRMAÇÃO RECEBIDA (ACK:2) na tentativa 1
+[19:37:34.020] ID 3: ENVIO ORIGINAL '3:Mensagem 3'
+[19:37:35.022] ID 3: TIMEOUT (1.0 s sem ACK)
+[19:37:35.022] ID 3: RETRANSMISSÃO 1 (tentativa 2 de 3)
+[19:37:35.023] ID 3: CONFIRMAÇÃO RECEBIDA (ACK:3) na tentativa 2
+[19:37:35.023] ID 4: ENVIO ORIGINAL '4:Mensagem 4'
+[19:37:36.024] ID 4: TIMEOUT (1.0 s sem ACK)
+[19:37:36.025] ID 4: RETRANSMISSÃO 1 (tentativa 2 de 3)
+[19:37:36.026] ID 4: CONFIRMAÇÃO RECEBIDA (ACK:4) na tentativa 2
+[19:37:36.027] ID 5: ENVIO ORIGINAL '5:Mensagem 5'
+[19:37:36.028] ID 5: CONFIRMAÇÃO RECEBIDA (ACK:5) na tentativa 1
+[19:37:36.028] Resumo: 5 mensagens, 5 confirmadas, 0 sem confirmação, 2 retransmissões
