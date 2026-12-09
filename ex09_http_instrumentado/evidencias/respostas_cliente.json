@@ -1,0 +1,149 @@
+[
+  {
+    "ip": "127.0.0.1",
+    "porta": 58361,
+    "metodo": "GET",
+    "caminho": "/",
+    "status": 200
+  },
+  {
+    "ip": "127.0.0.1",
+    "porta": 43777,
+    "metodo": "GET",
+    "caminho": "/status",
+    "status": 200
+  },
+  {
+    "ip": "127.0.0.1",
+    "porta": 54935,
+    "metodo": "GET",
+    "caminho": "/mensagens",
+    "status": 200
+  },
+  {
+    "ip": "127.0.0.1",
+    "porta": 39261,
+    "metodo": "POST",
+    "caminho": "/mensagens",
+    "status": 201
+  },
+  {
+    "ip": "127.0.0.1",
+    "porta": 34589,
+    "metodo": "POST",
+    "caminho": "/mensagens",
+    "status": 201
+  },
+  {
+    "ip": "127.0.0.1",
+    "porta": 53085,
+    "metodo": "GET",
+    "caminho": "/mensagens",
+    "status": 200
+  },
+  {
+    "ip": "127.0.0.1",
+    "porta": 53857,
+    "metodo": "DELETE",
+    "caminho": "/mensagens",
+    "status": 405
+  },
+  {
+    "ip": "127.0.0.1",
+    "porta": 57957,
+    "metodo": "PUT",
+    "caminho": "/status",
+    "status": 405
+  },
+  {
+    "ip": "127.0.0.1",
+    "porta": 34445,
+    "metodo": "BREW",
+    "caminho": "/cafe",
+    "status": 501
+  },
+  {
+    "ip": "127.0.0.1",
+    "porta": 36745,
+    "metodo": "POST",
+    "caminho": "/mensagens",
+    "status": 411
+  },
+  {
+    "ip": "127.0.0.1",
+    "porta": 36951,
+    "metodo": "POST",
+    "caminho": "/mensagens",
+    "status": 400
+  },
+  {
+    "ip": "127.0.0.1",
+    "porta": 32817,
+    "metodo": "POST",
+    "caminho": "/mensagens",
+    "status": 413
+  },
+  {
+    "ip": "127.0.0.1",
+    "porta": 38003,
+    "metodo": "OLA",
+    "caminho": "-",
+    "status": 400
+  },
+  {
+    "ip": "127.0.0.1",
+    "porta": 37765,
+    "metodo": "GET",
+    "caminho": "/",
+    "status": 505
+  },
+  {
+    "ip": "127.0.0.1",
+    "porta": 56169,
+    "metodo": "GET",
+    "caminho": "/status",
+    "status": 200
+  },
+  {
+    "ip": "127.0.0.2",
+    "porta": 54565,
+    "metodo": "GET",
+    "caminho": "/admin",
+    "status": 404
+  },
+  {
+    "ip": "127.0.0.2",
+    "porta": 45291,
+    "metodo": "GET",
+    "caminho": "/wp-login.php",
+    "status": 404
+  },
+  {
+    "ip": "127.0.0.2",
+    "porta": 53789,
+    "metodo": "GET",
+    "caminho": "/.env",
+    "status": 404
+  },
+  {
+    "ip": "127.0.0.2",
+    "porta": 45357,
+    "metodo": "GET",
+    "caminho": "/backup.zip",
+    "status": 404
+  },
+  {
+    "ip": "127.0.0.2",
+    "porta": 48219,
+    "metodo": "GET",
+    "caminho": "/config.php",
+    "status": 404
+  },
+  {
+    "ip": "127.0.0.2",
+    "porta": 36939,
+    "metodo": "GET",
+    "caminho": "/phpmyadmin",
+    "status": 404
+  }
+]

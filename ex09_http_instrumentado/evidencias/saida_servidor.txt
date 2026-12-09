@@ -1,0 +1,26 @@
+Servidor HTTP em http://127.0.0.1:8080 (log em /mnt/c/Users/kikea/at-redes-python-normal/ex09_http_instrumentado/logs/acessos.log)
+{"timestamp": "2026-12-09T19:41:40.194", "ip": "127.0.0.1", "porta": 44256, "metodo": "GET", "endpoint": "/status", "status": 200}
+{"timestamp": "2026-12-09T19:41:40.201", "ip": "127.0.0.1", "porta": 44268, "metodo": "POST", "endpoint": "/mensagens", "status": 201}
+{"timestamp": "2026-12-09T19:41:40.208", "ip": "127.0.0.1", "porta": 44278, "metodo": "DELETE", "endpoint": "/mensagens", "status": 405}
+{"timestamp": "2026-12-09T19:41:40.214", "ip": "127.0.0.1", "porta": 44280, "metodo": "GET", "endpoint": "/nao-existe", "status": 404}
+{"timestamp": "2026-12-09T19:41:40.268", "ip": "127.0.0.1", "porta": 58361, "metodo": "GET", "endpoint": "/", "status": 200}
+{"timestamp": "2026-12-09T19:41:40.273", "ip": "127.0.0.1", "porta": 43777, "metodo": "GET", "endpoint": "/status", "status": 200}
+{"timestamp": "2026-12-09T19:41:40.278", "ip": "127.0.0.1", "porta": 54935, "metodo": "GET", "endpoint": "/mensagens", "status": 200}
+{"timestamp": "2026-12-09T19:41:40.283", "ip": "127.0.0.1", "porta": 39261, "metodo": "POST", "endpoint": "/mensagens", "status": 201}
+{"timestamp": "2026-12-09T19:41:40.288", "ip": "127.0.0.1", "porta": 34589, "metodo": "POST", "endpoint": "/mensagens", "status": 201}
+{"timestamp": "2026-12-09T19:41:40.292", "ip": "127.0.0.1", "porta": 53085, "metodo": "GET", "endpoint": "/mensagens", "status": 200}
+{"timestamp": "2026-12-09T19:41:40.296", "ip": "127.0.0.1", "porta": 53857, "metodo": "DELETE", "endpoint": "/mensagens", "status": 405}
+{"timestamp": "2026-12-09T19:41:40.300", "ip": "127.0.0.1", "porta": 57957, "metodo": "PUT", "endpoint": "/status", "status": 405}
+{"timestamp": "2026-12-09T19:41:40.309", "ip": "127.0.0.1", "porta": 34445, "metodo": "BREW", "endpoint": "/cafe", "status": 501}
+{"timestamp": "2026-12-09T19:41:40.313", "ip": "127.0.0.1", "porta": 36745, "metodo": "POST", "endpoint": "/mensagens", "status": 411}
+{"timestamp": "2026-12-09T19:41:40.318", "ip": "127.0.0.1", "porta": 36951, "metodo": "POST", "endpoint": "/mensagens", "status": 400}
+{"timestamp": "2026-12-09T19:41:40.323", "ip": "127.0.0.1", "porta": 32817, "metodo": "POST", "endpoint": "/mensagens", "status": 413}
+{"timestamp": "2026-12-09T19:41:40.326", "ip": "127.0.0.1", "porta": 38003, "metodo": "OLA", "endpoint": "-", "status": 400}
+{"timestamp": "2026-12-09T19:41:40.330", "ip": "127.0.0.1", "porta": 37765, "metodo": "GET", "endpoint": "/", "status": 505}
+{"timestamp": "2026-12-09T19:41:40.334", "ip": "127.0.0.1", "porta": 56169, "metodo": "GET", "endpoint": "/status", "status": 200}
+{"timestamp": "2026-12-09T19:41:40.338", "ip": "127.0.0.2", "porta": 54565, "metodo": "GET", "endpoint": "/admin", "status": 404}
+{"timestamp": "2026-12-09T19:41:40.342", "ip": "127.0.0.2", "porta": 45291, "metodo": "GET", "endpoint": "/wp-login.php", "status": 404}
+{"timestamp": "2026-12-09T19:41:40.346", "ip": "127.0.0.2", "porta": 53789, "metodo": "GET", "endpoint": "/.env", "status": 404}
+{"timestamp": "2026-12-09T19:41:40.350", "ip": "127.0.0.2", "porta": 45357, "metodo": "GET", "endpoint": "/backup.zip", "status": 404}
+{"timestamp": "2026-12-09T19:41:40.354", "ip": "127.0.0.2", "porta": 48219, "metodo": "GET", "endpoint": "/config.php", "status": 404}
+{"timestamp": "2026-12-09T19:41:40.358", "ip": "127.0.0.2", "porta": 36939, "metodo": "GET", "endpoint": "/phpmyadmin", "status": 404}

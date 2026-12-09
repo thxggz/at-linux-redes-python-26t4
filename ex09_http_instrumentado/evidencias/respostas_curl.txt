@@ -1,0 +1,42 @@
+$ curl -s -i http://127.0.0.1:8080/status
+HTTP/1.1 200 OK
+Date: Wed, 09 Dec 2026 22:41:40 GMT
+Server: servidor-at/1.0
+Content-Type: application/json; charset=utf-8
+Content-Length: 98
+Connection: close
+
+{"status": "ok", "no_ar_desde": "2026-12-09T19:41:34", "requisicoes_atendidas": 0, "mensagens": 0}
+
+$ curl -s -i -X POST -H 'Content-Type: application/json' -d '{"texto": "enviada pelo curl"}' http://127.0.0.1:8080/mensagens
+HTTP/1.1 201 Created
+Date: Wed, 09 Dec 2026 22:41:40 GMT
+Server: servidor-at/1.0
+Content-Type: application/json; charset=utf-8
+Content-Length: 39
+Connection: close
+Location: /mensagens/1
+
+{"id": 1, "texto": "enviada pelo curl"}
+
+$ curl -s -i -X DELETE http://127.0.0.1:8080/mensagens
+HTTP/1.1 405 Method Not Allowed
+Date: Wed, 09 Dec 2026 22:41:40 GMT
+Server: servidor-at/1.0
+Content-Type: application/json; charset=utf-8
+Content-Length: 72
+Connection: close
+Allow: GET, POST
+
+{"erro": "Method Not Allowed", "detalhe": "use GET, POST em /mensagens"}
+
+$ curl -s -i http://127.0.0.1:8080/nao-existe
+HTTP/1.1 404 Not Found
+Date: Wed, 09 Dec 2026 22:41:40 GMT
+Server: servidor-at/1.0
+Content-Type: application/json; charset=utf-8
+Content-Length: 59
+Connection: close
+
+{"erro": "Not Found", "detalhe": "/nao-existe não existe"}
+

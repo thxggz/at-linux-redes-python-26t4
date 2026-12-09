@@ -1,0 +1,29 @@
+hora         cliente           requisição (log)            log  pcap  cliente  resultado
+19:41:40.194 127.0.0.1:44256   GET /status                 200   200     curl  COERENTE
+19:41:40.201 127.0.0.1:44268   POST /mensagens             201   201     curl  COERENTE
+19:41:40.208 127.0.0.1:44278   DELETE /mensagens           405   405     curl  COERENTE
+19:41:40.214 127.0.0.1:44280   GET /nao-existe             404   404     curl  COERENTE
+19:41:40.268 127.0.0.1:58361   GET /                       200   200      200  COERENTE
+19:41:40.273 127.0.0.1:43777   GET /status                 200   200      200  COERENTE
+19:41:40.278 127.0.0.1:54935   GET /mensagens              200   200      200  COERENTE
+19:41:40.283 127.0.0.1:39261   POST /mensagens             201   201      201  COERENTE
+19:41:40.288 127.0.0.1:34589   POST /mensagens             201   201      201  COERENTE
+19:41:40.292 127.0.0.1:53085   GET /mensagens              200   200      200  COERENTE
+19:41:40.296 127.0.0.1:53857   DELETE /mensagens           405   405      405  COERENTE
+19:41:40.300 127.0.0.1:57957   PUT /status                 405   405      405  COERENTE
+19:41:40.309 127.0.0.1:34445   BREW /cafe                  501   501      501  COERENTE
+19:41:40.313 127.0.0.1:36745   POST /mensagens             411   411      411  COERENTE
+19:41:40.318 127.0.0.1:36951   POST /mensagens             400   400      400  COERENTE
+19:41:40.323 127.0.0.1:32817   POST /mensagens             413   413      413  COERENTE
+19:41:40.326 127.0.0.1:38003   OLA -                       400   400      400  COERENTE
+19:41:40.330 127.0.0.1:37765   GET /                       505   505      505  COERENTE
+19:41:40.334 127.0.0.1:56169   GET /status                 200   200      200  COERENTE
+19:41:40.338 127.0.0.2:54565   GET /admin                  404   404      404  COERENTE
+19:41:40.342 127.0.0.2:45291   GET /wp-login.php           404   404      404  COERENTE
+19:41:40.346 127.0.0.2:53789   GET /.env                   404   404      404  COERENTE
+19:41:40.350 127.0.0.2:45357   GET /backup.zip             404   404      404  COERENTE
+19:41:40.354 127.0.0.2:48219   GET /config.php             404   404      404  COERENTE
+19:41:40.358 127.0.0.2:36939   GET /phpmyadmin             404   404      404  COERENTE
+
+25 de 25 requisições do log batem com o pcap (método, endpoint e status) e com a resposta vista pelo cliente.
+Conexões com dados no pcap: 25; sem linha no log: 0 
