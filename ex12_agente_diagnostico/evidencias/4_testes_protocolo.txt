@@ -1,0 +1,27 @@
+===== 6. Testes de protocolo: JSON inválido, tamanho acima do limite, timeout =====
+--- corpo não é JSON
+    enviado: b'\x00\x00\x00\x0fisto nao e json'
+    resposta em 0.0 s: {'status': 'erro', 'codigo': 'JSON_INVALIDO', 'detalhe': 'o corpo da requisição não é um JSON válido'}
+--- JSON que não é objeto
+    enviado: b'\x00\x00\x00\t[1, 2, 3]'
+    resposta em 0.0 s: {'status': 'erro', 'codigo': 'PARAMETRO_INVALIDO', 'detalhe': 'a requisição deve ser um objeto JSON'}
+--- campo extra não permitido
+    enviado: b'\x00\x00\x002{"comando": "diagnostico", "executar": "rm -rf /"}'
+    resposta em 0.0 s: {'status': 'erro', 'codigo': 'PARAMETRO_INVALIDO', 'detalhe': "campos não permitidos: ['executar'] (permitidos: ['comando', 'dominio', 'portas'])"}
+--- domínio com espaço e barra
+    enviado: b'\x00\x00\x009{"comando": "diagnostico", "dominio": "example.org /etc"}'
+    resposta em 0.0 s: {'status': 'erro', 'codigo': 'PARAMETRO_INVALIDO', 'detalhe': "domínio inválido: 'example.org /etc'"}
+--- portas fora de ordem
+    enviado: b'\x00\x00\x00/{"comando": "diagnostico", "portas": "1024-20"}'
+    resposta em 0.0 s: {'status': 'erro', 'codigo': 'PARAMETRO_INVALIDO', 'detalhe': "faixa de portas inválida: '1024-20' (use 'inicio-fim' entre 1 e 65535)"}
+--- tamanho declarado acima do limite (100000 bytes)
+    enviado: b'\x00\x01\x86\xa0{}'
+    resposta em 0.0 s: {'status': 'erro', 'codigo': 'REQUISICAO_INVALIDA', 'detalhe': 'tamanho declarado 100000 fora do limite (1 a 4096 bytes)'}
+--- cabeçalho incompleto (2 bytes) e silêncio
+    enviado: b'\x00\x00'
+    resposta em 5.0 s: {'status': 'erro', 'codigo': 'TIMEOUT', 'detalhe': 'requisição não chegou completa em 5 s'}
+--- declara 50 bytes, envia 10 e espera
+    enviado: b'\x00\x00\x002{"comando"'
+    resposta em 5.0 s: {'status': 'erro', 'codigo': 'TIMEOUT', 'detalhe': 'requisição não chegou completa em 5 s'}
+--- conecta e fecha sem enviar nada
+    conexão fechada pelo cliente (o agente deve só registrar e seguir)

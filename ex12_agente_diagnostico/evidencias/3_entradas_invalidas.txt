@@ -1,0 +1,37 @@
+===== 4. Parâmetros inválidos (recusados pela validação do agente) =====
+$ python3 agente_cliente.py 127.0.0.1 --dominio example.org;ls
+Consultando o agente 127.0.0.1:9500 com {'comando': 'diagnostico', 'dominio': 'example.org;ls', 'portas': '20-1024'}
+Conectado de 127.0.0.1:36890
+Agente recusou a requisição: PARAMETRO_INVALIDO - domínio inválido: 'example.org;ls'
+código de saída: 2
+
+$ python3 agente_cliente.py 127.0.0.1 --portas 1-70000
+Consultando o agente 127.0.0.1:9500 com {'comando': 'diagnostico', 'dominio': 'example.org', 'portas': '1-70000'}
+Conectado de 127.0.0.1:36892
+Agente recusou a requisição: PARAMETRO_INVALIDO - faixa de portas inválida: '1-70000' (use 'inicio-fim' entre 1 e 65535)
+código de saída: 2
+
+$ python3 agente_cliente.py 127.0.0.1 --portas 1-5000
+Consultando o agente 127.0.0.1:9500 com {'comando': 'diagnostico', 'dominio': 'example.org', 'portas': '1-5000'}
+Conectado de 127.0.0.1:36896
+Agente recusou a requisição: PARAMETRO_INVALIDO - faixa de portas grande demais: 5000 portas (máximo 1024)
+código de saída: 2
+
+$ python3 agente_cliente.py 127.0.0.1 --portas abc
+Consultando o agente 127.0.0.1:9500 com {'comando': 'diagnostico', 'dominio': 'example.org', 'portas': 'abc'}
+Conectado de 127.0.0.1:36908
+Agente recusou a requisição: PARAMETRO_INVALIDO - faixa de portas inválida: 'abc' (use 'inicio-fim' entre 1 e 65535)
+código de saída: 2
+
+$ python3 agente_cliente.py 127.0.0.1 --comando shell
+Consultando o agente 127.0.0.1:9500 com {'comando': 'shell', 'dominio': 'example.org', 'portas': '20-1024'}
+Conectado de 127.0.0.1:36912
+Agente recusou a requisição: PARAMETRO_INVALIDO - comando 'shell' não permitido (permitidos: ['diagnostico'])
+código de saída: 2
+
+===== 5. Cliente fora da lista de IPs permitidos (o WSL conectando pelo IP da eth0) =====
+$ python3 agente_cliente.py 172.20.146.107
+Consultando o agente 172.20.146.107:9500 com {'comando': 'diagnostico', 'dominio': 'example.org', 'portas': '20-1024'}
+Conectado de 172.20.146.107:51840
+Agente recusou a requisição: IP_NAO_PERMITIDO - 172.20.146.107 não está na lista de clientes permitidos
+código de saída: 2
