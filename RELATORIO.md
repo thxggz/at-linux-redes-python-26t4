@@ -1,0 +1,368 @@
+# AT - Linux com Redes e Python (26T4)
+
+Aluno: Henrique Amaral
+Professor: LP Maia
+
+## Ambiente
+
+Executei tudo no Ubuntu rodando dentro do WSL2 no meu notebook, conectado na rede de casa. Cada exercício tem uma pasta com os scripts e uma pasta `evidencias/` com a saída real das execuções (os horários das evidências são do dia 09/12/2026).
+
+| Item | Configuração |
+|---|---|
+| Sistema | Ubuntu 26.04 LTS no WSL2 (Windows 11), hostname `KIKIN-NOTEBOOK` |
+| Python | 3.14.4, com dnspython 2.9.2, scapy 2.8.0, python-nmap 0.7.1 e psutil 7.2.2 no venv do projeto |
+| Ferramentas | telnet, curl, dig, ss, netstat, lsof, nmap, OpenSSH 10.2 |
+| Rede do WSL | eth0 172.20.146.107/20, MTU 1280, gateway 172.20.144.1 (o adaptador virtual do Windows), NAT |
+| DNS do WSL | 10.255.255.254, um endereço que o WSL coloca no `lo` e que repassa as consultas para o Windows |
+| Rede de casa | o Windows é o 192.168.0.12 (Wi-Fi) e o roteador é o 192.168.0.1 |
+
+Toda alteração no sistema (rota, hostname, `/etc/hosts`, `sshd_config`, serviço exposto) foi revertida no próprio script, e a reversão também está nas evidências.
+
+## Exercício 1 - Runbook de conectividade
+
+Arquivos: `ex01_runbook_conectividade/RUNBOOK.md` e `executar_runbook.sh`. Evidência: `evidencias/execucao_runbook.txt`.
+
+Montei o runbook na mesma ordem que o professor usa em aula para diagnosticar: primeiro o próprio host, depois o gateway, depois a saída para fora só com IP e por último o DNS e o acesso por nome. Assim, quando uma etapa falha, as anteriores já mostram o que está funcionando. São 12 etapas, e cada uma tem objetivo, comando Linux, evidência esperada e critério de PASSOU/FALHOU (todas descritas no `RUNBOOK.md`):
+
+| Item pedido | Etapas |
+|---|---|
+| Hostname | 1 (hostname definido e resolvido localmente) |
+| IPv4 | 2 (eth0 UP com IPv4), 3 (pilha TCP/IP local), 8 (8.8.8.8 só com IP) |
+| IPv6 | 4 (IPv6 local: `::1` e link-local), 5 (IPv6 global e rota default IPv6) |
+| Rota default | 6 (exatamente uma rota default), 7 (gateway alcançável) |
+| DNS | 9 (servidor configurado), 10 (registros A/AAAA), 11 (acesso HTTP por nome) |
+| Portas TCP em escuta | 12 (só as portas esperadas: 22 e 53) |
+
+O script `executar_runbook.sh` executa as etapas no host, mostra o comando, a saída real e o resultado de cada critério.
+
+Resultado: **11 etapas passaram e 1 falhou**.
+
+| Etapa | Resultado | Evidência real |
+|---|---|---|
+| 1 Hostname | PASSOU | `KIKIN-NOTEBOOK`, resolvido para 127.0.1.1 pelo `/etc/hosts` |
+| 2 IPv4 | PASSOU | eth0 UP, `inet 172.20.146.107/20`, MTU 1280 |
+| 4 IPv6 local | PASSOU | `::1` no lo e `fe80::.../64 scope link` na eth0 |
+| 5 IPv6 global | **FALHOU** | sem endereço global, sem rota default IPv6, `Network is unreachable` |
+| 6 e 7 Rota e gateway | PASSOU | `default via 172.20.144.1 dev eth0`; gateway com MAC `REACHABLE` no ARP |
+| 8 IP externo | PASSOU | 8.8.8.8 com 0% de perda, ~22 ms |
+| 10 e 11 DNS e acesso | PASSOU | A 172.66.157.237 e 104.20.26.136; HTTP 200 vindo de 172.66.157.237 |
+| 12 Portas | PASSOU | 22 (SSH) e 53 (DNS local) |
+
+Interpretação técnica:
+
+- O IPv4 funciona de ponta a ponta: a rota default leva até a internet (etapa 8) e DNS, rota e TCP funcionam juntos (etapa 11, o curl conectou num dos IPs do registro A).
+- O gateway não responde ao ping porque o firewall do Windows descarta ICMP, mas o MAC dele está no ARP como `REACHABLE` e o tráfego passa por ele. "Não responde ping" não quer dizer "fora do ar", por isso o critério da etapa 7 aceita o ARP.
+- O IPv6 está habilitado só localmente. O WSL em NAT não entrega IPv6 global nem rota default IPv6, então o kernel nem tenta enviar (`Network is unreachable`). O DNS devolve AAAA, mas o host só consegue usar IPv4. O mesmo efeito aparece no Ex. 5.
+- As portas em escuta são só as esperadas: 53 em endereços de loopback (não exposta) e 22 em todas as interfaces.
+
+## Exercício 2 - Alteração controlada de rotas
+
+Arquivo: `ex02_rotas/alterar_rota.sh`. Evidências: `evidencias/rotas_antes.txt`, `rotas_com_rota_manual.txt`, `rotas_depois.txt` e `alteracao_rota.txt`.
+
+Tabela registrada com `ip route` antes da alteração:
+
+```
+default via 172.20.144.1 dev eth0 proto kernel
+172.20.144.0/20 dev eth0 proto kernel scope link src 172.20.146.107
+```
+
+- Rota default: `default via 172.20.144.1 dev eth0`, ou seja, tudo que não tem rota mais específica vai para o gateway pela eth0.
+- Interface: `eth0` é a única interface com rotas (o `lo` só aparece na tabela `local`, que o script também mostra).
+- Rota específica: `172.20.144.0/20 dev eth0 scope link`, a rede local, que é alcançada direto, sem gateway.
+
+Alteração: adicionei `ip route add 203.0.113.10/32 dev eth0 scope link`, uma rota para um único IP dizendo que ele está "na rede local". O efeito aparece no `ip route get`:
+
+| Destino | Antes | Com a rota manual | Depois da remoção |
+|---|---|---|---|
+| 203.0.113.10 | `via 172.20.144.1 dev eth0` | `dev eth0` (sem gateway) | `via 172.20.144.1 dev eth0` |
+| 203.0.113.11 | `via 172.20.144.1 dev eth0` | `via 172.20.144.1 dev eth0` | `via 172.20.144.1 dev eth0` |
+
+O vizinho .11 não mudou, o que mostra que a alteração ficou restrita a um IP. Com a rota ativa, um ping para o .10 fez o kernel procurar o MAC desse IP direto na eth0, e o `ip neigh` mostrou `203.0.113.10 dev eth0 INCOMPLETE`: a prova de que a rota foi usada. Depois removi a rota e o `diff` entre a tabela inicial e a final deu vazio ("Tabela de rotas IGUAL ao estado original").
+
+Justificativa:
+
+- **Por que restrita:** é um /32 (um único endereço) dentro do 203.0.113.0/24, uma faixa reservada para documentação (RFC 5737) que ninguém usa na internet. Não mexe na rota default nem na rede local, então não tem como derrubar a conectividade do host. Também é temporária: o `ip route` altera só a memória do kernel, nada é gravado em arquivo.
+- **Como o rollback foi planejado:** antes de alterar, o script grava a tabela original e confere se a rota ainda não existe. Um `trap ... EXIT` remove a rota mesmo se o script falhar no meio. No final, o `diff` com a tabela original comprova o retorno.
+
+## Exercício 3 - Identidade do host e DHCP
+
+Arquivos: `ex03_identidade_host/hostname_temporario.sh`, `override_hosts.sh` e `evidencias_dhcp.sh`. Evidências na pasta `evidencias/` com os mesmos nomes.
+
+**Hostname temporário.** Troquei o nome com `hostname at-redes-lab`, que altera só o nome no kernel. Antes: `KIKIN-NOTEBOOK`. Depois: o `hostname` mostra `at-redes-lab` e o `hostnamectl` mostra `Transient hostname: at-redes-lab` com o `Static hostname: KIKIN-NOTEBOOK` intacto, porque o `/etc/hostname` não foi alterado. O novo nome não é resolvido (`getent` falha), já que não existe no `/etc/hosts`. No final o script volta para `KIKIN-NOTEBOOK` (também por `trap`).
+
+**Override no /etc/hosts.** O `/etc/nsswitch.conf` tem `hosts: files dns`, então o `/etc/hosts` é consultado antes do DNS. Fiz backup, acrescentei `127.0.0.1 example.org`, e:
+
+| Consulta | Antes | Com o override |
+|---|---|---|
+| `getent ahosts example.org` | 104.20.26.136 e 172.66.157.237 | 127.0.0.1 |
+| `ping example.org` | 104.20.26.136, ~24 ms | 127.0.0.1 (localhost), 0,275 ms |
+| `dig +short example.org A` | IPs reais | 104.20.26.136 e 172.66.157.237: o dig pergunta direto ao DNS e ignora o `/etc/hosts`, então o override só vale para este host |
+
+Depois restaurei o backup, o `diff` com o original deu vazio e o backup foi apagado.
+
+**DHCP.** O Linux do WSL não usa DHCP: o endereço da eth0 aparece com `valid_lft forever` (endereço fixo; um endereço de DHCP teria tempo de validade), nenhuma interface é gerenciada pelo `networkctl`, não há cliente DHCP rodando nem lease ou mensagem de DHCP no log, e um DHCPDISCOVER em broadcast (nmap `broadcast-dhcp-discover`) não recebeu oferta. Quem configura a eth0 é o próprio WSL. Por isso peguei a lease real do Windows, que recebe a configuração do roteador de casa, como o professor mostrou em aula com o `ipconfig /all`:
+
+| Parâmetro entregue pelo DHCP | Valor |
+|---|---|
+| Endereço IPv4 e máscara | 192.168.0.12 / 255.255.255.0 |
+| Gateway padrão | 192.168.0.1 (e o link-local IPv6 do roteador) |
+| Servidor DHCP | 192.168.0.1 |
+| Servidores DNS | 181.213.132.2 e 181.213.132.3, mais dois em IPv6 (2804:14d:1:0:181:213:132:2 e :3) |
+| Sufixo DNS | `home` |
+| Lease | obtida 18:53:04, expira 20:23:04 (1h30) |
+
+Além do IP, o DHCP entrega a máscara (o que é rede local), o gateway (por onde sair), os servidores DNS (como resolver nomes), o sufixo de domínio e o tempo da lease (quando renovar).
+
+Impacto da ausência:
+
+- **Sem gateway**, o host só fala com a própria rede local. Qualquer destino fora dela falha na hora com `Network is unreachable`, porque não existe rota. Vi exatamente isso com o IPv6 no meu host: sem rota default IPv6, o `ping -6` falhou na etapa 5 do Ex. 1 e o curl, no Ex. 5, registrou `Immediate connect fail ... Network is unreachable` para o AAAA e só funcionou porque voltou para o IPv4.
+- **Sem DNS**, a rede funciona (o `ping 8.8.8.8` responde), mas nenhum nome é resolvido, então navegador e `apt` param de funcionar. Para o usuário parece que "a internet caiu". O runbook do Ex. 1 separa os dois casos: a etapa 8 testa só IP e as etapas 10 e 11 testam por nome.
+
+## Exercício 4 - Inspeção manual de serviço TCP com telnet
+
+Arquivo: `ex04_telnet_tcp/sessao_telnet.sh`. Evidências: `evidencias/sessao_telnet.txt` e `estado_socket.txt`.
+
+Usei o mesmo serviço da aula, o HTTP público de example.org na porta 80. O script abre o `telnet example.org 80`, digita uma requisição HTTP e, com a sessão ainda aberta, inspeciona o socket:
+
+```
+Trying 172.66.157.237...
+Connected to example.org.
+GET / HTTP/1.1
+Host: example.org
+
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+Server: cloudflare
+```
+
+- Conexão estabelecida: `Connected to example.org` (172.66.157.237).
+- Dados enviados: a linha `GET / HTTP/1.1`, o header `Host` e a linha em branco.
+- Resposta recebida: `HTTP/1.1 200 OK` do servidor `cloudflare`, com o HTML da página.
+
+Estado do socket durante a sessão:
+
+| Ferramenta | Saída |
+|---|---|
+| `ss -tanp` | `ESTAB 172.20.146.107:53740 172.66.157.237:80 users:(("telnet",pid=442,fd=3))` |
+| `netstat -tnp` | `172.20.146.107:53740 172.66.157.237:80 ESTABLISHED 442/telnet` |
+| `lsof -iTCP:80` | `telnet 442 root 3u IPv4 ... TCP 172.20.146.107:53740->172.66.157.237:80 (ESTABLISHED)` |
+
+Relação entre a sessão e o estado do host: a sessão é um único socket TCP do processo `telnet` (pid 442, descritor 3). O lado local usa o IP da eth0 e uma porta efêmera (53740) escolhida pelo kernel; o lado remoto é a porta 80 de um dos IPs do registro A de example.org (os mesmos IPs do Ex. 1). Depois do `quit` o processo terminou, mas o socket continuou no host em `TIME-WAIT` (timer de 58 s): quem fecha a conexão primeiro, no caso o telnet, fica em TIME-WAIT por um tempo para não confundir pacotes atrasados com uma conexão nova.
+
+## Exercício 5 - Trace HTTP e comparação com DNS
+
+Arquivos: `ex05_trace_http_dns/gerar_traces.sh`, `analisa_traces.py`, `resolucao_dns.py`, `compara_ips.py` e `rodar_ex05.sh`. Evidências: os dois traces e as saídas `saida_*.txt` em `evidencias/`.
+
+Gerei dois traces com `curl --trace-ascii` para `http://www.wikipedia.org/`, mudando uma única condição: o `trace_sem_redirect.txt` não segue o redirecionamento e o `trace_com_redirect.txt` segue (`-L`).
+
+O `analisa_traces.py` é o meu parser: lê o trace linha por linha, separa os blocos `=> Send header` (requisição) e `<= Recv header` (resposta) e usa as linhas de informação do curl (`IPv4:`, `IPv6:`, `Established connection ... (IP port N)`) para saber os IPs recebidos e o IP remoto de cada conexão.
+
+| Trace | Requisição | Status | IP remoto | Headers principais |
+|---|---|---|---|---|
+| sem redirect | GET www.wikipedia.org / (HTTP/1.1) | 301 | 195.200.68.224:80 | `location: https://www.wikipedia.org/`, `server: HAProxy` |
+| com redirect | GET www.wikipedia.org / (HTTP/1.1) | 301 | 195.200.68.224:80 | os mesmos do anterior |
+| com redirect | GET www.wikipedia.org / (HTTP/2) | 200 | 195.200.68.224:443 | `server: ATS/9.2.16`, `content-type: text/html`, `content-length: 119792` |
+
+O `resolucao_dns.py` resolve o domínio com o dnspython: A `195.200.68.224` e AAAA `2a02:ec80:700:ed1a::1`, com nome canônico `dyna.wikimedia.org`. O `compara_ips.py` junta os dois:
+
+- O conjunto de IPs que o curl recebeu é **igual** ao do dnspython nos dois traces (o mesmo A e o mesmo AAAA).
+- Todas as conexões usaram o IP do registro A. O curl também tentou o AAAA, e essa tentativa falhou na hora com `Network is unreachable` (o host não tem rota IPv6, como no Ex. 1); a conexão foi feita pelo IPv4.
+- Seguir o redirecionamento não mudou o IP: o mesmo endereço atende as portas 80 e 443. O que muda é o protocolo (HTTP/1.1 em texto e depois HTTP/2 com TLS) e o software que responde (o HAProxy redireciona e o ATS entrega a página).
+- O nome canônico `dyna.wikimedia.org` mostra que a Wikimedia escolhe o IP conforme a região de quem pergunta. Por isso rodei a resolução e os traces juntos: com horas de diferença, os IPs poderiam não bater.
+
+## Exercício 6 - SSH
+
+Arquivos: `ex06_ssh/preparar_ssh.sh`, `validar_ssh.sh`, `alterar_config_ssh.sh` e `rodar_ex06.sh`. Evidências: `evidencias/preparacao_ssh.txt`, `validacao_ssh.txt` e `alteracao_config_ssh.txt`.
+
+**Estado, porta e processo.** O `systemctl status ssh` mostra `active (running)` com o processo principal `sshd` (pid 367). O `ss -tlnp` mostra a porta 22 em escuta em `0.0.0.0` e `[::]` com dois donos, `sshd` (pid 367) e `systemd` (pid 1). Isso acontece porque o Ubuntu usa *socket activation*: o `ssh.socket` do systemd também segura a porta. Por isso o `netstat` mostra `1/init`, e o `lsof` mostra os dois processos com o mesmo socket.
+
+**Conexão remota controlada.** O cliente foi o Windows (`ssh.exe`), com uma chave ed25519 criada só para o AT e autorizada para o usuário `kikea` no Linux. Comando remoto executado: `hostname; whoami; id; uptime; echo SSH_CONNECTION=$SSH_CONNECTION`. Respostas: `KIKIN-NOTEBOOK`, `kikea`, `uid=1000(kikea)` e `SSH_CONNECTION=172.20.144.1 56446 172.20.146.107 22`. Durante a sessão, o `ss` mostrou `ESTAB 172.20.146.107:22 172.20.144.1:56446` com os processos `sshd-session`, e o journal registrou `Accepted publickey for kikea from 172.20.144.1 port 56446`.
+
+**Alteração mínima e reversível.** Desativei o login por senha (`PasswordAuthentication no`):
+
+1. **Backup:** cópia do `sshd_config` com conferência por `sha256sum`, e o rollback impresso antes da mudança.
+2. **Alteração:** uma linha (78), de `#PasswordAuthentication yes` para `PasswordAuthentication no`, validada com `sshd -t` e aplicada com `systemctl reload ssh` (o reload não derruba sessões abertas; o journal mostra `Received SIGHUP`).
+3. **Efeito observado:** o `sshd -T` passou de `passwordauthentication yes` para `no`; uma tentativa sem chave passou de `Permission denied (publickey,password)` para `Permission denied (publickey)`, ou seja, o servidor nem oferece mais senha; o login com chave continuou funcionando.
+4. **Rollback planejado e executado:** restaurar o backup, validar com `sshd -t`, `reload` e conferir com `diff` e `sshd -T`. Um `trap` executa esse rollback mesmo se o script falhar no meio. No final, o `diff` deu vazio e o servidor voltou a oferecer `publickey,password`.
+
+## Exercício 7 - Protocolo TCP com framing
+
+Arquivos: `ex07_tcp_framing/servidor_framing.py`, `cliente_framing.py`, `captura_framing.py`, `analisa_framing.py` e `rodar_ex07.sh`. Evidências: `evidencias/log_servidor.txt`, `saida_cliente.txt`, `saida_captura.txt`, `trafego_framing.pcap` e `saida_analisador.txt`.
+
+O TCP entrega um fluxo de bytes, não mensagens. Por isso cada mensagem leva na frente 4 bytes com o tamanho (`struct.pack("!I", tamanho)`) e o servidor lê exatamente essa quantidade.
+
+- **Servidor:** atende várias mensagens na mesma conexão, num laço. Para cada uma lê o cabeçalho e depois o corpo com `recv` em laço, porque o `recv` pode devolver menos bytes do que o pedido. Compara o tamanho declarado com o recebido e responde em JSON, também com o prefixo de tamanho. Erros têm resposta estruturada com `status`, `codigo`, `mensagem`, `declarado`, `recebido` e `detalhe`:
+  - `TAMANHO_INCONSISTENTE`: chegou menos do que o declarado e não veio mais nada em 3 s.
+  - `TAMANHO_INVALIDO`: tamanho 0 ou acima do máximo de 1024 bytes.
+  - `CABECALHO_INCOMPLETO` e `CONTEUDO_INVALIDO` (texto que não é UTF-8).
+- **Cliente:** três cenários, cada um numa conexão:
+
+| Cenário | O que o cliente faz | Resultado no servidor |
+|---|---|---|
+| normal | 3 mensagens corretas (17, 34 e 18 bytes) | 3 respostas `ok`, na mesma conexão |
+| maior | 1 correta e depois declara 30 bytes e envia 25 | 1 `ok` e depois `TAMANHO_INCONSISTENTE`: "faltaram 5 bytes", após 3 s |
+| menor | 1 correta e depois declara 36 bytes e envia 46 | `ok` com os 36 primeiros bytes; os 10 que sobram são lidos como a próxima mensagem: `TAMANHO_INVALIDO` |
+
+O cenário "menor" mostra por que o framing é importante: os bytes que sobraram (" que envia") viraram o cabeçalho da mensagem seguinte. Os 4 bytes `" que"` lidos como inteiro dão 544306533, e o servidor só não travou porque recusa tamanhos acima de 1024. Depois de um erro, o servidor fecha a conexão com `shutdown` e descarta o que ainda chegar. Sem isso, fechar com bytes não lidos fazia o kernel mandar RST e a resposta de erro se perdia, como aconteceu no meu primeiro teste.
+
+- **Captura:** o `captura_framing.py` usa o Scapy na interface `lo` com o filtro `tcp port 9000` e gravou 80 pacotes (3 conexões) no `.pcap`.
+- **Analisador:** o `analisa_framing.py` lê o `.pcap`, remonta o fluxo de cada conexão pela ordem do `seq` (no loopback cada pacote é capturado duas vezes, e o `seq` repetido elimina a cópia) e separa os frames: para cada mensagem mostra o tamanho declarado, o recebido, se está OK ou inconsistente, e a resposta do servidor. Encontrou as 2 inconsistências: "declarado=30 recebido=25 → faltam 5 bytes" e "declarado=544306533 recebido=6 → acima do máximo".
+
+Relação entre os eventos do servidor e o tráfego: cada linha do log tem um correspondente no `.pcap`, ligado pela porta do cliente e pelo horário. Na conexão 53808 o pacote com a mensagem incompleta aparece às 19:35:46.529, e o log registra o erro às 19:35:49.532, exatamente os 3 s de timeout depois. Em seguida a captura mostra a resposta com `TAMANHO_INCONSISTENTE` e o fechamento com FIN. Na conexão 53812 o analisador encontrou o mesmo número que o servidor registrou (544306533). As três conexões terminam com FIN (flag `FA`), sem RST.
+
+## Exercício 8 - UDP com confirmação e retransmissão
+
+Arquivos: `ex08_udp_ack/servidor_udp.py`, `cliente_udp.py` e `rodar_ex08.sh`. Evidências: `evidencias/a_*.txt`, `b_*.txt` e `c_cliente.txt`.
+
+O UDP não confirma nada, então a confiabilidade fica com a aplicação:
+
+- **Identificação:** cada datagrama vai como `id:texto` (ID sequencial).
+- **ACK explícito:** o servidor responde `ACK:id`, e o cliente só aceita o ACK do ID que está esperando (um ACK atrasado de outro ID é ignorado).
+- **Timeout configurável e retransmissão limitada:** `--timeout` (padrão 1,0 s) e `--tentativas` (padrão 3). Depois da última tentativa o cliente desiste e registra.
+- **Duplicatas:** se o ACK se perde, o cliente reenvia uma mensagem que o servidor já processou. O servidor guarda o par (cliente, ID), reconhece a duplicata, não processa de novo e só reenvia o ACK.
+
+No loopback o UDP praticamente não perde pacotes. Para ter perdas reais e repetíveis, o servidor tem duas opções: `--perder 3` descarta a primeira chegada da mensagem 3 (perda na ida) e `--perder-ack 4` processa a mensagem 4 mas não envia o primeiro ACK (perda na volta). Para o cliente é exatamente como se a rede tivesse perdido o datagrama.
+
+Cenário A (perda na ida da 3 e do ACK da 4), com o cliente e o servidor lado a lado:
+
+| Hora | Cliente | Servidor |
+|---|---|---|
+| 19:37:34.020 | ID 3: ENVIO ORIGINAL | ID 3 DESCARTADO (perda simulada, sem ACK) |
+| 19:37:35.022 | ID 3: TIMEOUT (1,0 s) e RETRANSMISSÃO 1 | ID 3 recebido, ACK:3 enviado |
+| 19:37:35.023 | ID 3: CONFIRMAÇÃO RECEBIDA na tentativa 2 | |
+| 19:37:35.024 | ID 4: ENVIO ORIGINAL | ID 4 recebido, ACK:4 NÃO enviado (perda na volta) |
+| 19:37:36.025 | ID 4: TIMEOUT e RETRANSMISSÃO 1 | ID 4 DUPLICADO, só reenvio o ACK |
+| 19:37:36.026 | ID 4: CONFIRMAÇÃO RECEBIDA na tentativa 2 | |
+
+Resumo: 5 mensagens, 5 confirmadas, 2 retransmissões. As mensagens 1, 2 e 5 foram confirmadas na primeira tentativa.
+
+Cenário B (como na aula, servidor ligado no meio): o cliente começou com o servidor fora do ar e teve 3 timeouts seguidos na mensagem 1. O servidor subiu e a quarta tentativa foi confirmada; a mensagem 2 foi confirmada de primeira (2 confirmadas, 3 retransmissões).
+
+Cenário C (servidor desligado, `ss` sem nada na porta 5000): com timeout de 0,5 s e 3 tentativas, o cliente fez o envio original, 2 retransmissões e desistiu ("DESISTIU após 3 tentativas sem confirmação"). Isso mostra que a retransmissão é limitada e não fica tentando para sempre.
+
+## Exercício 9 - Servidor HTTP instrumentado
+
+Arquivos: `ex09_http_instrumentado/servidor_http.py`, `gerar_requisicoes.py`, `captura_http.py`, `analisa_logs.py`, `coerencia.py` e `rodar_ex09.sh`. Evidências: `logs/acessos.log` e os arquivos em `evidencias/`.
+
+O servidor usa só `socket`: lê a requisição até a linha em branco, interpreta a linha de requisição e os headers, e monta a resposta à mão.
+
+| Endpoint | Métodos | Resposta |
+|---|---|---|
+| `/` | GET | página HTML com a lista de endpoints |
+| `/status` | GET | JSON com o estado do servidor |
+| `/mensagens` | GET e POST | GET lista; POST grava `{"texto": "..."}` e responde 201 com `Location` |
+
+Validação e respostas coerentes:
+
+- **Requisição malformada:** 400 para linha de requisição inválida, corpo que não é JSON, JSON sem o campo `texto` ou `Content-Length` diferente do corpo.
+- **Caminho e método:** 404 para caminho inexistente, 405 com o header `Allow` para método não permitido no endpoint, 501 para método desconhecido e 505 para versão diferente de HTTP/1.0 ou 1.1.
+- **POST:** 411 se faltar o `Content-Length` e 413 para corpo acima de 1024 bytes.
+- **Todas as respostas** têm `Date`, `Content-Type`, `Content-Length` e `Connection: close`; os erros vêm em JSON com o motivo (`evidencias/respostas_curl.txt` mostra as respostas completas).
+
+Cada requisição gera uma linha JSON no `logs/acessos.log`, por exemplo:
+
+```
+{"timestamp": "2026-12-09T19:41:40.338", "ip": "127.0.0.2", "porta": 54565, "metodo": "GET", "endpoint": "/admin", "status": 404}
+```
+
+O `gerar_requisicoes.py` enviou 21 requisições válidas e inválidas, e o curl mais 4. Uma parte saiu do IP 127.0.0.2, que simula um segundo cliente procurando arquivos (qualquer 127.x.x.x é loopback). O `captura_http.py` capturou o tráfego da porta 8080 com o Scapy: 25 conexões e 50 segmentos com dados (25 pedidos e 25 respostas).
+
+O `analisa_logs.py` lê o log:
+
+- **Respostas por status:** 200=6, 201=3, 400=2, 404=7, 405=3, 411=1, 413=1, 501=1, 505=1.
+- **Endpoint mais acessado:** `/mensagens`, com 10 das 25 requisições.
+- **Métodos inválidos:** 4 requisições, DELETE em `/mensagens` (2x, 405), PUT em `/status` (405) e BREW em `/cafe` (501).
+- **Anomalia que defini:** um mesmo IP com 5 ou mais respostas 404 indica alguém tentando adivinhar caminhos. O 127.0.0.2 recebeu 6 respostas 404 em 20 ms (`/admin`, `/wp-login.php`, `/.env`, `/backup.zip`, `/config.php`, `/phpmyadmin`); o 127.0.0.1 teve só 1 (abaixo do limite).
+
+Coerência: o `coerencia.py` liga as três visões de cada requisição pelo par IP:porta do cliente, que é único por conexão. Para cada linha do log, compara o método, o endpoint e o status com o que está no `.pcap` (a primeira linha do pedido e da resposta) e com o status que o cliente recebeu. Resultado: **25 de 25 requisições coerentes**, e nenhuma conexão no `.pcap` ficou sem linha no log.
+
+## Exercício 10 - Captura e análise de pacotes
+
+Arquivos: `ex10_captura_pacotes/captura_analise.py`, `gerar_trafego.sh` e `rodar_ex10.sh`. Evidências: `evidencias/saida_captura_analise.txt`, `trafego_gerado.txt` e `captura_eth0.pcap`.
+
+O `captura_analise.py` captura na `eth0` com o filtro `tcp or udp` durante 30 s, grava o `.pcap` e analisa os pacotes no mesmo programa. Enquanto ele capturava, o `gerar_trafego.sh` gerou um tráfego conhecido:
+
+- acesso HTTPS a 3 sites;
+- a mesma consulta DNS 4 vezes direto no 1.1.1.1 (o DNS padrão do WSL fica no `lo` e não passaria pela eth0);
+- 5 conexões seguidas ao mesmo serviço, como um monitor de disponibilidade;
+- tentativas de conexão em 20 portas do gateway, que é o meu próprio Windows.
+
+Resumo objetivo: 234 pacotes entre 19:45:39 e 19:45:56, 256.915 bytes; TCP 221 e UDP 13; 129 enviados pelo host e 105 recebidos; serviços mais vistos TCP/443 (152), TCP/80 (51), UDP/53 (8) e UDP/123 (4, sincronização de horário do próprio sistema).
+
+Pares de comunicação (as 5 maiores conversas, juntando os dois sentidos):
+
+| Conversa com 172.20.146.107 | Pacotes | Bytes | Observação |
+|---|---|---|---|
+| 142.251.154.119 (google.com) | 79 | 105.162 | acesso HTTPS ao Google |
+| 1.1.1.1 | 58 | 6.497 | DNS repetido e as 5 conexões HTTP |
+| 195.200.68.224 (Wikipedia) | 47 | 132.701 | maior volume de bytes (a página da Wikipedia) |
+| 104.20.26.136 (example.org) | 25 | 10.069 | acesso HTTPS ao example.org |
+| 172.20.144.1 (gateway) | 20 | 1.480 | 20 enviados e **0** recebidos |
+
+Padrões repetitivos (critério: a mesma coisa 3 vezes ou mais): 5 SYN para 1.1.1.1:80 (conexões repetidas ao mesmo serviço) e 4 consultas DNS iguais (`example.org`, tipo A, para o 1.1.1.1).
+
+Anomalia (critério objetivo: uma origem mandando SYN para 10 ou mais portas diferentes do mesmo destino, o padrão de uma varredura). Encontrada: 172.20.146.107 → 172.20.144.1, 20 portas diferentes em 5,8 s, nenhuma resposta (nem SYN+ACK nem RST). As portas estão filtradas: o firewall do Windows descarta em silêncio, o mesmo comportamento que faz o gateway não responder ao ping no Ex. 1. As outras origens usaram uma única porta por destino e ficaram como "normal".
+
+## Exercício 11 - Inventário de portas com python-nmap
+
+Arquivos: `ex11_inventario_portas/inventario_nmap.py` e `rodar_ex11.sh`. Evidências: `evidencias/inventario_antes.txt`, `correlacao.txt`, `exposicao.txt` e `inventario_depois.txt`.
+
+O `inventario_nmap.py` usa o `nmap.PortScanner()` com `-sT -sV` (conexão TCP completa e detecção de versão) nas portas 1 a 10000. Só aceita endereços do próprio host. Para cada porta mostra estado, serviço e versão, e procura o processo dono no `ss`. No cenário havia o SSH e um servidor HTTP de desenvolvimento "esquecido" no ar (`python3 -m http.server 8000`, que por padrão escuta em todas as interfaces).
+
+| Alvo | Porta | Estado | Serviço | Versão |
+|---|---|---|---|---|
+| 127.0.0.1 e 172.20.146.107 | 22 | open | ssh | OpenSSH 10.2p1 Ubuntu 2ubuntu3.8 |
+| 127.0.0.1 e 172.20.146.107 | 8000 | open | http | SimpleHTTPServer 0.6, Python 3.14.4 |
+
+As demais portas da faixa estavam fechadas. A 53 não aparece porque o DNS local escuta só em 127.0.0.53, 127.0.0.54 e 10.255.255.254, e não no 127.0.0.1 nem na eth0.
+
+Correlação das duas portas:
+
+| Porta | ss | lsof | netstat |
+|---|---|---|---|
+| 22 | `0.0.0.0:22` e `[::]:22`, `sshd` pid 377 e `systemd` pid 1 | `sshd 377` e `systemd 1`, `TCP *:22 (LISTEN)` | `0.0.0.0:22 LISTEN 1/init` |
+| 8000 | `0.0.0.0:8000`, `python3` pid 507 | `python3 507 root ... TCP *:8000 (LISTEN)` | `0.0.0.0:8000 LISTEN 507/python3` |
+
+As três ferramentas e o nmap concordam: a 22 é do sshd (com o systemd segurando o socket, por causa da socket activation) e a 8000 é do processo python3 pid 507 (`python3 -m http.server 8000`, confirmado pelo `pgrep`).
+
+**Exposição inadequada.** A porta 8000 está em `0.0.0.0`, rodando como root, sem autenticação e sem criptografia. O próprio inventário disparou o alerta ("porta 8000 acessível por 172.20.146.107, fora da lista esperada [22]"). Para provar o risco, acessei de outra máquina, o Windows: o `curl.exe http://172.20.146.107:8000/` listou os arquivos da pasta e baixou um deles inteiro. Um servidor de desenvolvimento não deveria ser alcançável pela rede.
+
+**Mitigação concreta (aplicada e comprovada).** Reiniciei o serviço com `--bind 127.0.0.1`. O `ss` passou a mostrar `127.0.0.1:8000`. A nova varredura na eth0 encontrou só a porta 22, e a conferência das duas portas mostrou `8000 closed`. No 127.0.0.1 a 8000 continua `open`, então o uso local não foi afetado. O Windows passou a receber `Failed to connect ... Could not connect to server`. Como medidas complementares, eu manteria uma regra de firewall negando a 8000 vindo da rede e rodaria o serviço com um usuário comum, não root. Para a 22, que é a única porta esperada na rede, o Ex. 6 mostrou como deixar só autenticação por chave.
+
+## Exercício 12 - Agente de diagnóstico de rede
+
+Arquivos em `ex12_agente_diagnostico/`:
+
+- `protocolo.py`: o framing do Ex. 7, prefixo de 4 bytes e JSON;
+- `coletores.py`: uma função por coleta;
+- `agente_servidor.py`: rede, validação e montagem do relatório;
+- `agente_cliente.py`: o cliente remoto;
+- `testes_invalidos.py`: entradas malformadas;
+- `rodar_ex12.sh`.
+
+Evidências: `evidencias/1_valida_windows.txt` a `5_encerramento.txt`, `log_agente.txt` e os relatórios em `relatorios/`.
+
+O agente é um servidor TCP em socket (porta 9500). Recebe uma requisição como `{"comando": "diagnostico", "dominio": "example.org", "portas": "20-1024"}`, valida, coleta e devolve um relatório JSON com:
+
+| Seção | Como é coletada | Resultado na execução |
+|---|---|---|
+| hostname | `socket.gethostname()` | KIKIN-NOTEBOOK |
+| endereços IPv4/IPv6 | `psutil.net_if_addrs()` | eth0 172.20.146.107 e fe80::...; lo 127.0.0.1, 10.255.255.254 e ::1 |
+| rota padrão | `ip route show default` e `ip -6 route show default` | via 172.20.144.1 dev eth0; sem rota padrão IPv6 |
+| portas em escuta e processo | `psutil.net_connections()` | tcp/22 sshd, tcp+udp/53 systemd-resolved, udp/323 chronyd, tcp/9500 o próprio agente |
+| testes TCP locais | `connect_ex` em cada porta TCP em escuta e numa porta sem serviço | 22 e as 53 conectaram; 127.0.0.1:9 `ECONNREFUSED` (controle) |
+| DNS | dnspython, A e AAAA | example.org: 2 registros A e 2 AAAA |
+| varredura limitada | `connect_ex` no 127.0.0.1 na faixa pedida | 1005 portas testadas, aberta só a 22 |
+| captura | Scapy (`AsyncSniffer`) no `lo` durante a coleta | 2045 pacotes, 1010 SYN (1005 da varredura e 5 dos testes locais), 4 de DNS |
+
+O cliente (`agente_cliente.py`) conecta, envia a requisição, recebe o relatório e grava em `relatorios/relatorio_<ip>_<data>.json`. A consulta principal foi feita **do Windows**, com o Python do Windows, ao agente no WSL. O agente viu a conexão vindo de 172.20.144.1 e o relatório de 2.933 bytes foi salvo em `relatorios/relatorio_172.20.146.107_20261209_195521.json`.
+
+Como cada requisito de robustez foi atendido e demonstrado:
+
+- **Validação de parâmetros.** Só o comando `diagnostico`; domínio com até 253 caracteres e só letras, números, hífen e ponto; faixa `inicio-fim` entre 1 e 65535; campos desconhecidos recusados; JSON precisa ser um objeto. Recusados com `PARAMETRO_INVALIDO`: `example.org;ls`, `1-70000`, `1-5000`, `abc`, `shell`, `example.org /etc`, `1024-20`, `[1, 2, 3]` e um campo extra `"executar": "rm -rf /"`.
+- **Limitação de escopo.** Lista de IPs de clientes permitidos: o WSL conectando pelo IP da eth0 recebeu `IP_NAO_PERMITIDO`. A varredura só acontece no 127.0.0.1, com no máximo 1024 portas, e a captura dura no máximo 5 s (e até 10000 pacotes). Requisição de no máximo 4096 bytes: um cabeçalho declarando 100000 recebeu `REQUISICAO_INVALIDA`. Os comandos do sistema usam lista fixa de argumentos, sem shell, e nada do cliente entra neles. O agente escuta em `0.0.0.0` para o Windows conseguir consultar, mas, ao contrário da porta 8000 do Ex. 11, só responde aos IPs permitidos.
+- **Timeout.** O agente espera a requisição por no máximo 5 s: um cliente que mandou só 2 bytes do cabeçalho e outro que declarou 50 bytes e enviou 10 receberam `TIMEOUT` depois de 5,0 s. O cliente tem timeout de conexão (5 s) e de resposta (30 s), e o DNS tem limite de 3 s por consulta.
+- **Tratamento de falhas.** Cada coleta roda isolada (`try/except`): com o domínio `nao-existe-at-redes.invalid` o DNS devolveu `NXDOMAIN`, isso foi registrado no relatório e as outras coletas continuaram. No cliente, conexão recusada, timeout, resposta fora do protocolo e JSON inválido viram mensagens claras e código de saída diferente de zero: com o agente desligado, "conexão recusada (o agente não está rodando nessa porta)".
+- **Encerramento correto dos sockets.** Cada conexão é fechada com `shutdown` e `with` (antes do encerramento não havia nenhuma conexão em ESTABLISHED nem em CLOSE-WAIT, só as já encerradas em TIME-WAIT). O agente trata o SIGTERM: o log mostra "Encerrando (sinal SIGTERM)" e "Socket de escuta fechado", o processo terminou com código 0 e o `ss` confirmou a porta 9500 liberada.
+
+Requisição válida: `1_valida_windows.txt` (do Windows) e `2_valida_local_e_falha_dns.txt` (local, com outros parâmetros, e o caso do NXDOMAIN). Entradas inválidas tratadas: `3_entradas_invalidas.txt` e `4_testes_protocolo.txt`. O `log_agente.txt` mostra o lado do servidor de cada um desses casos.

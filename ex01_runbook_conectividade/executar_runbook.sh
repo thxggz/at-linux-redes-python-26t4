@@ -1,6 +1,6 @@
 #!/bin/bash
-# Executa as etapas do RUNBOOK.md, mostra o comando, a saída real e o resultado (PASSOU/FALHOU)
-# Uso: bash executar_runbook.sh
+# Ex. 1 - Executa as etapas do RUNBOOK.md, mostra o comando, a saída real e o resultado (PASSOU/FALHOU)
+# Executar como root (para o ss mostrar o processo de cada porta): sudo bash executar_runbook.sh
 # A saída completa fica em evidencias/execucao_runbook.txt
 
 PASTA=$(cd "$(dirname "$0")" && pwd)
