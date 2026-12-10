@@ -61,6 +61,8 @@ sudo bash ex11_inventario_portas/rodar_ex11.sh
 sudo bash ex12_agente_diagnostico/rodar_ex12.sh
 ```
 
+O Ex. 4 é interativo: o script abre o telnet e a requisição HTTP é enviada à mão na sessão (as instruções aparecem na tela); enquanto isso, ele registra o socket com ss, netstat e lsof.
+
 Os Ex. 3 (lease do Windows), 6 (cliente SSH), 11 (acesso de outra máquina) e 12 (cliente remoto) também usam programas do Windows chamados de dentro do WSL (`ipconfig.exe`, `powershell.exe`, `ssh.exe`, `curl.exe` e o `python.exe` do Windows).
 
 Também dá para rodar as partes separadamente, em terminais diferentes (exemplos a partir da pasta de cada exercício):

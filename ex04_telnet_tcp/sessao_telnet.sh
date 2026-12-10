@@ -8,11 +8,7 @@
 #   GET / HTTP/1.1
 #   Host: example.org
 #   (Enter numa linha vazia: fim dos headers, o servidor responde)
-# Depois que a resposta aparecer: Ctrl+] e "quit".
-#
-# Reprodução automatizada (a requisição entra por um pipe, dentro do limite de 15 s):
-#   ( printf '\n'; sleep 3; printf 'GET / HTTP/1.1\nHost: example.org\n\n'; sleep 4;
-#     printf '\035'; sleep 0.5; printf 'quit\n'; sleep 1 ) | sudo bash sessao_telnet.sh
+# Depois que a resposta aparecer: Ctrl+] e "quit" (no teclado ABNT2: Ctrl + a tecla do "[").
 
 PASTA=$(cd "$(dirname "$0")" && pwd)
 EVID="$PASTA/evidencias"
@@ -56,8 +52,14 @@ rm -f "$BRUTO"
     inspecionar "$PID" "$LOCAL" > "$EVID/estado_socket.txt" 2>&1
     while kill -0 "$PID" 2>/dev/null; do sleep 0.2; done
     sleep 1
+    # Quem fecha a conexão primeiro fica com o TIME-WAIT: o telnet (quit) ou o servidor
+    if grep -q "Connection closed by foreign host" "$BRUTO"; then
+        QUEM="o servidor fechou a conexão primeiro"
+    else
+        QUEM="o telnet fechou a conexão primeiro, com o quit"
+    fi
     {
-        echo "===== 2. Depois do quit (o telnet fechou a conexão primeiro) ====="
+        echo "===== 2. Depois do fim da sessão ($QUEM) ====="
         rodar "ss -tano '( sport = :$LOCAL )'"
         rodar "pgrep -l telnet || echo 'nenhum processo telnet em execução'"
     } >> "$EVID/estado_socket.txt" 2>&1
@@ -65,13 +67,14 @@ rm -f "$BRUTO"
 INSPECAO=$!
 
 # 2. Sessão telnet feita à mão. O script grava o terminal: o que é enviado e o que o servidor responde
-echo "Na sessão, envie (em até 15 s depois de conectar; sem espaços no começo das linhas):"
+echo "Depois do \"Connected\", envie as duas linhas abaixo e aperte Enter duas vezes"
+echo "(o example.org fecha a conexão se a requisição completa não chegar em 15 s):"
 echo
 echo "GET / HTTP/1.1"
 echo "Host: example.org"
 echo
-echo "(e mais um Enter numa linha vazia)"
 echo "Quando a resposta aparecer: Ctrl+]  e depois  quit"
+echo "(no teclado ABNT2, o Ctrl+] é Ctrl + a tecla do [ , a segunda à direita do P)"
 echo
 read -r -p "Aperte Enter para abrir a conexão... "
 script -q -f -c "telnet $HOST $PORTA" "$BRUTO"

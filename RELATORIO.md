@@ -130,34 +130,42 @@ Impacto da ausência:
 
 Arquivo: `ex04_telnet_tcp/sessao_telnet.sh`. Evidências: `evidencias/sessao_telnet.txt` e `estado_socket.txt`.
 
-Usei o mesmo serviço da aula, o HTTP público de example.org na porta 80. O example.org é um domínio reservado pela IANA para exemplos e documentação (RFC 2606), e a sessão fez um único GET da página inicial, o mesmo que abrir o site no navegador. O `sessao_telnet.sh` abre o `telnet example.org 80`, grava a sessão com o `script` e, em segundo plano, espera a resposta do servidor aparecer e inspeciona o socket com a sessão ainda aberta. O script serve para fazer a sessão à mão, mas o example.org fecha a conexão se a requisição completa não chegar em 15 s; por isso, na sessão entregue, as linhas da requisição foram enviadas ao telnet por um pipe (comando no cabeçalho do script). A conversa com o servidor é a mesma de uma digitação: o telnet só abre a conexão TCP e repassa as linhas, e quem escreve o protocolo HTTP sou eu:
+Usei o mesmo serviço da aula, o HTTP público de example.org na porta 80. O example.org é um domínio reservado pela IANA para exemplos e documentação (RFC 2606), e a sessão fez um único GET da página inicial, o mesmo que abrir o site no navegador. O `sessao_telnet.sh` abre o `telnet example.org 80` no terminal, grava a sessão com o `script` e, em segundo plano, espera a resposta do servidor aparecer para inspecionar o socket com a sessão ainda aberta. A requisição foi enviada por mim na sessão do telnet. Como o example.org derruba a conexão se a requisição completa não chegar em 15 s, deixei as duas linhas copiadas e colei logo depois do `Connected`, seguidas da linha em branco. As duas linhas vazias antes do GET são Enters a mais que chegaram antes da requisição, e o HTTP/1.1 manda o servidor ignorar linhas vazias antes da linha de requisição:
 
 ```
 Trying 104.20.26.136...
 Connected to example.org.
+Escape character is '^]'.
+
+
 GET / HTTP/1.1
 Host: example.org
 
 HTTP/1.1 200 OK
+Date: Thu, 10 Dec 2026 00:24:22 GMT
 Content-Type: text/html; charset=utf-8
+Transfer-Encoding: chunked
+Connection: keep-alive
 Server: cloudflare
+(... demais headers e o HTML da página "Example Domain" ...)
+Connection closed by foreign host.
 ```
 
 - Conexão estabelecida: `Connected to example.org` (104.20.26.136).
 - Dados enviados: a linha `GET / HTTP/1.1`, o header `Host` e a linha em branco.
-- Resposta recebida: `HTTP/1.1 200 OK` do servidor `cloudflare`, com o HTML da página.
+- Resposta recebida: `HTTP/1.1 200 OK` do servidor `cloudflare`, com o HTML da página "Example Domain".
 
 Estado do socket durante a sessão:
 
 | Ferramenta | Saída |
 |---|---|
-| `ss -tanp` | `ESTAB 172.20.146.107:37842 104.20.26.136:80 users:(("telnet",pid=3990,fd=3))` |
-| `netstat -tnp` | `172.20.146.107:37842 104.20.26.136:80 ESTABLISHED 3990/telnet` |
-| `lsof -a -p 3990 -iTCP` | `telnet 3990 root 3u IPv4 ... TCP 172.20.146.107:37842->104.20.26.136:80 (ESTABLISHED)` |
+| `ss -tanp` | `ESTAB 172.20.146.107:48630 104.20.26.136:80 users:(("telnet",pid=4830,fd=3))` |
+| `netstat -tnp` | `172.20.146.107:48630 104.20.26.136:80 ESTABLISHED 4830/telnet` |
+| `lsof -a -p 4830 -iTCP` | `telnet 4830 root 3u IPv4 ... TCP 172.20.146.107:48630->104.20.26.136:80 (ESTABLISHED)` |
 
-O script identifica o socket da sessão pela porta local que o kernel escolheu para o telnet (37842), assim outras conexões na porta 80 não entram na evidência.
+O script identifica o socket da sessão pela porta local que o kernel escolheu para o telnet (48630), assim outras conexões na porta 80 não entram na evidência.
 
-Relação entre a sessão e o estado do host: a sessão é um único socket TCP do processo `telnet` (pid 3990, descritor 3). O lado local usa o IP da eth0 e uma porta efêmera (37842) escolhida pelo kernel; o lado remoto é a porta 80 de um dos IPs do registro A de example.org (os mesmos IPs do Ex. 1). Depois do `quit` o processo terminou, mas o socket continuou no host em `TIME-WAIT` (timer de 58 s): quem fecha a conexão primeiro, no caso o telnet, fica em TIME-WAIT por um tempo para não confundir pacotes atrasados com uma conexão nova e para poder reenviar o ACK final se o FIN do servidor for retransmitido.
+Relação entre a sessão e o estado do host: a sessão é um único socket TCP do processo `telnet` (pid 4830, descritor 3). O lado local usa o IP da eth0 e uma porta efêmera (48630) escolhida pelo kernel; o lado remoto é a porta 80 de um dos IPs do registro A de example.org (os mesmos IPs do Ex. 1). A resposta veio com `Connection: keep-alive`, então o servidor deixou a conexão aberta esperando outra requisição. Como nada mais chegou, cerca de 15 s depois da resposta (a resposta é das 21:24:22 e a sessão terminou às 21:24:37) ele fechou a conexão, e o telnet mostrou `Connection closed by foreign host` e terminou. Depois disso o `ss` não encontra mais nenhum socket na porta 48630 e não há processo telnet. Quem fecha a conexão primeiro é quem fica em `TIME-WAIT`; aqui foi o servidor, então o TIME-WAIT ficou do lado dele e o socket do host foi liberado assim que o fechamento terminou.
 
 ## Exercício 5 - Trace HTTP e comparação com DNS
 
