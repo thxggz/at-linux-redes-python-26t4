@@ -1,16 +1,16 @@
 $ curl -s -i http://127.0.0.1:8080/status
 HTTP/1.1 200 OK
-Date: Wed, 09 Dec 2026 22:41:40 GMT
+Date: Wed, 09 Dec 2026 23:44:03 GMT
 Server: servidor-at/1.0
 Content-Type: application/json; charset=utf-8
 Content-Length: 98
 Connection: close
 
-{"status": "ok", "no_ar_desde": "2026-12-09T19:41:34", "requisicoes_atendidas": 0, "mensagens": 0}
+{"status": "ok", "no_ar_desde": "2026-12-09T20:43:58", "requisicoes_atendidas": 0, "mensagens": 0}
 
 $ curl -s -i -X POST -H 'Content-Type: application/json' -d '{"texto": "enviada pelo curl"}' http://127.0.0.1:8080/mensagens
 HTTP/1.1 201 Created
-Date: Wed, 09 Dec 2026 22:41:40 GMT
+Date: Wed, 09 Dec 2026 23:44:03 GMT
 Server: servidor-at/1.0
 Content-Type: application/json; charset=utf-8
 Content-Length: 39
@@ -21,18 +21,18 @@ Location: /mensagens/1
 
 $ curl -s -i -X DELETE http://127.0.0.1:8080/mensagens
 HTTP/1.1 405 Method Not Allowed
-Date: Wed, 09 Dec 2026 22:41:40 GMT
+Date: Wed, 09 Dec 2026 23:44:03 GMT
 Server: servidor-at/1.0
 Content-Type: application/json; charset=utf-8
-Content-Length: 72
+Content-Length: 78
 Connection: close
-Allow: GET, POST
+Allow: GET, HEAD, POST
 
-{"erro": "Method Not Allowed", "detalhe": "use GET, POST em /mensagens"}
+{"erro": "Method Not Allowed", "detalhe": "use GET, HEAD, POST em /mensagens"}
 
 $ curl -s -i http://127.0.0.1:8080/nao-existe
 HTTP/1.1 404 Not Found
-Date: Wed, 09 Dec 2026 22:41:40 GMT
+Date: Wed, 09 Dec 2026 23:44:03 GMT
 Server: servidor-at/1.0
 Content-Type: application/json; charset=utf-8
 Content-Length: 59

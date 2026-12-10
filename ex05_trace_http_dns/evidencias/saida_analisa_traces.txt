@@ -8,6 +8,10 @@ Requisição 1
   Caminho .....: / (HTTP/1.1)
   Status code .: 301
   IP remoto ...: 195.200.68.224 porta 80
+  Headers principais da requisição:
+     host: www.wikipedia.org
+     user-agent: curl/8.18.0
+     accept: */*
   Headers principais da resposta:
      content-length: 0
      location: https://www.wikipedia.org/
@@ -25,6 +29,10 @@ Requisição 1
   Caminho .....: / (HTTP/1.1)
   Status code .: 301
   IP remoto ...: 195.200.68.224 porta 80
+  Headers principais da requisição:
+     host: www.wikipedia.org
+     user-agent: curl/8.18.0
+     accept: */*
   Headers principais da resposta:
      content-length: 0
      location: https://www.wikipedia.org/
@@ -37,6 +45,10 @@ Requisição 2
   Caminho .....: / (HTTP/2)
   Status code .: 200
   IP remoto ...: 195.200.68.224 porta 443
+  Headers principais da requisição:
+     host: www.wikipedia.org
+     user-agent: curl/8.18.0
+     accept: */*
   Headers principais da resposta:
      date: Wed, 09 Dec 2026 17:11:58 GMT
      cache-control: s-maxage=86400, must-revalidate, max-age=3600

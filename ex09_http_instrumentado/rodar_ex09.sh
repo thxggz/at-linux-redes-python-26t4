@@ -12,9 +12,10 @@ rm -f logs/acessos.log    # começa com o log limpo para a evidência ficar só 
 # 1. Servidor e captura em segundo plano
 python3 -u servidor_http.py > evidencias/saida_servidor.txt 2>&1 &
 SERVIDOR=$!
-"$PY" -u captura_http.py 20 > evidencias/saida_captura.txt 2>&1 &
+"$PY" -u captura_http.py 25 > evidencias/saida_captura.txt 2>&1 &
 CAPTURA=$!
-until grep -q "Capturando" evidencias/saida_captura.txt 2>/dev/null; do sleep 0.5; done
+for i in $(seq 40); do grep -q "Capturando" evidencias/saida_captura.txt 2>/dev/null && break; sleep 0.5; done
+grep -q "Capturando" evidencias/saida_captura.txt || { echo "a captura não iniciou:"; cat evidencias/saida_captura.txt; kill $SERVIDOR 2>/dev/null; exit 1; }
 sleep 1
 
 # 2. Algumas respostas completas (cabeçalhos + corpo) com curl

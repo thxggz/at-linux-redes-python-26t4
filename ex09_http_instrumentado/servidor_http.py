@@ -5,6 +5,8 @@
 #   GET  /status     estado do servidor em JSON
 #   GET  /mensagens  lista as mensagens recebidas
 #   POST /mensagens  grava uma mensagem: corpo JSON {"texto": "..."}
+#   GET  /mensagens/<id>  uma mensagem (é o endereço que o POST devolve no header Location)
+# HEAD funciona em todo endpoint que aceita GET: mesmos headers, sem corpo.
 #
 # Cada requisição gera uma linha JSON em logs/acessos.log com timestamp, IP, porta,
 # método, endpoint e status.
@@ -24,7 +26,8 @@ TAMANHO_MAX_CORPO = 1024       # bytes
 TIMEOUT = 5                    # segundos esperando a requisição
 
 METODOS_CONHECIDOS = ["GET", "HEAD", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"]
-ROTAS = {"/": ["GET"], "/status": ["GET"], "/mensagens": ["GET", "POST"]}   # métodos aceitos por endpoint
+ROTAS = {"/": ["GET", "HEAD"], "/status": ["GET", "HEAD"], "/mensagens": ["GET", "HEAD", "POST"],
+         "/mensagens/<id>": ["GET", "HEAD"]}   # métodos aceitos por endpoint
 MOTIVOS = {200: "OK", 201: "Created", 400: "Bad Request", 404: "Not Found", 405: "Method Not Allowed",
            411: "Length Required", 413: "Payload Too Large", 501: "Not Implemented",
            505: "HTTP Version Not Supported"}
@@ -34,7 +37,7 @@ inicio = datetime.now()
 atendidas = 0
 
 
-def montar_resposta(status, corpo, extras):
+def montar_resposta(status, corpo, extras, metodo):
     # Texto vira HTML; dicionário vira JSON
     if isinstance(corpo, str):
         tipo = "text/html"
@@ -48,6 +51,8 @@ def montar_resposta(status, corpo, extras):
               f"Content-Type: {tipo}; charset=utf-8",
               f"Content-Length: {len(corpo)}",
               "Connection: close"] + extras
+    if metodo == "HEAD":
+        corpo = b""   # resposta a HEAD tem os mesmos headers do GET, mas nunca corpo
     return ("\r\n".join(linhas) + "\r\n\r\n").encode("utf-8") + corpo
 
 
@@ -86,11 +91,6 @@ def processar(conn, dados):
         return erro(505, f"versão {versao} não suportada", metodo, caminho)
     if metodo not in METODOS_CONHECIDOS:
         return erro(501, f"método {metodo} não implementado", metodo, caminho)
-    if caminho not in ROTAS:
-        return erro(404, f"{caminho} não existe", metodo, caminho)
-    if metodo not in ROTAS[caminho]:
-        permitidos = ", ".join(ROTAS[caminho])
-        return erro(405, f"use {permitidos} em {caminho}", metodo, caminho, [f"Allow: {permitidos}"])
 
     # Cabeçalhos em um dicionário (nomes em minúsculo)
     headers = {}
@@ -98,20 +98,39 @@ def processar(conn, dados):
         if ":" in linha:
             nome, valor = linha.split(":", 1)
             headers[nome.strip().lower()] = valor.strip()
+    if versao == "HTTP/1.1" and "host" not in headers:
+        return erro(400, "HTTP/1.1 exige o header Host", metodo, caminho)
 
-    if caminho == "/":
+    # Rota: ignora a query string (?a=1) e trata /mensagens/<número> como uma rota só
+    rota = caminho.split("?", 1)[0]
+    numero = ""
+    if rota.startswith("/mensagens/"):
+        numero = rota[len("/mensagens/"):]
+        rota = "/mensagens/<id>"
+    if rota not in ROTAS:
+        return erro(404, f"{caminho} não existe", metodo, caminho)
+    if metodo not in ROTAS[rota]:
+        permitidos = ", ".join(ROTAS[rota])
+        return erro(405, f"use {permitidos} em {caminho}", metodo, caminho, [f"Allow: {permitidos}"])
+
+    if rota == "/mensagens/<id>":
+        if numero.isascii() and numero.isdecimal() and 1 <= int(numero) <= len(mensagens):
+            return 200, mensagens[int(numero) - 1], metodo, caminho, []
+        return erro(404, f"mensagem {numero!r} não existe", metodo, caminho)
+    if rota == "/":
         html = "<html><body><h1>Servidor do AT</h1><p>GET /status, GET /mensagens, POST /mensagens</p></body></html>"
         return 200, html, metodo, caminho, []
-    if caminho == "/status":
+    if rota == "/status":
         return 200, {"status": "ok", "no_ar_desde": inicio.isoformat(timespec="seconds"),
                      "requisicoes_atendidas": atendidas, "mensagens": len(mensagens)}, metodo, caminho, []
-    if metodo == "GET":
+    if metodo in ("GET", "HEAD"):
         return 200, {"mensagens": mensagens}, metodo, caminho, []
 
     # POST /mensagens: valida tamanho e conteúdo do corpo
     if "content-length" not in headers:
         return erro(411, "POST precisa do header Content-Length", metodo, caminho)
-    if not headers["content-length"].isdigit():
+    # isascii + isdecimal: só dígitos 0-9 (isdigit aceitaria "²", que o int() não converte)
+    if not (headers["content-length"].isascii() and headers["content-length"].isdecimal()):
         return erro(400, "Content-Length inválido", metodo, caminho)
     tamanho = int(headers["content-length"])
     if tamanho > TAMANHO_MAX_CORPO:
@@ -164,12 +183,16 @@ with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as servidor:
     while True:
         conn, (ip, porta) = servidor.accept()
         with conn:
-            conn.settimeout(TIMEOUT)
-            dados = ler_requisicao(conn)
-            if not dados:
-                continue   # conexão aberta e fechada sem enviar nada
-            status, corpo, metodo, endpoint, extras = processar(conn, dados)
-            conn.sendall(montar_resposta(status, corpo, extras))
-            atendidas += 1
-            registrar(ip, porta, metodo, endpoint, status)
-            encerrar(conn)
+            # Uma conexão com problema (cliente que cai, RST, pipe quebrado) não pode derrubar o servidor
+            try:
+                conn.settimeout(TIMEOUT)
+                dados = ler_requisicao(conn)
+                if not dados:
+                    continue   # conexão aberta e fechada sem enviar nada
+                status, corpo, metodo, endpoint, extras = processar(conn, dados)
+                conn.sendall(montar_resposta(status, corpo, extras, metodo))
+                atendidas += 1
+                registrar(ip, porta, metodo, endpoint, status)
+                encerrar(conn)
+            except OSError as falha:
+                print(f"conexão de {ip}:{porta} interrompida: {falha}", flush=True)

@@ -14,6 +14,9 @@
 --- portas fora de ordem
     enviado: b'\x00\x00\x00/{"comando": "diagnostico", "portas": "1024-20"}'
     resposta em 0.0 s: {'status': 'erro', 'codigo': 'PARAMETRO_INVALIDO', 'detalhe': "faixa de portas inválida: '1024-20' (use 'inicio-fim' entre 1 e 65535)"}
+--- portas com dígito Unicode (²)
+    enviado: b'\x00\x00\x000{"comando": "diagnostico", "portas": "1-\\u00b2"}'
+    resposta em 0.0 s: {'status': 'erro', 'codigo': 'PARAMETRO_INVALIDO', 'detalhe': "faixa de portas inválida: '1-²' (use 'inicio-fim' entre 1 e 65535)"}
 --- tamanho declarado acima do limite (100000 bytes)
     enviado: b'\x00\x01\x86\xa0{}'
     resposta em 0.0 s: {'status': 'erro', 'codigo': 'REQUISICAO_INVALIDA', 'detalhe': 'tamanho declarado 100000 fora do limite (1 a 4096 bytes)'}
@@ -22,6 +25,11 @@
     resposta em 5.0 s: {'status': 'erro', 'codigo': 'TIMEOUT', 'detalhe': 'requisição não chegou completa em 5 s'}
 --- declara 50 bytes, envia 10 e espera
     enviado: b'\x00\x00\x002{"comando"'
+    resposta em 5.0 s: {'status': 'erro', 'codigo': 'TIMEOUT', 'detalhe': 'requisição não chegou completa em 5 s'}
+--- cliente lento: declara 50 bytes e envia 1 byte a cada 2 s
+    enviado 1 byte em 0.0 s
+    enviado 1 byte em 2.0 s
+    enviado 1 byte em 4.0 s
     resposta em 5.0 s: {'status': 'erro', 'codigo': 'TIMEOUT', 'detalhe': 'requisição não chegou completa em 5 s'}
 --- conecta e fecha sem enviar nada
     conexão fechada pelo cliente (o agente deve só registrar e seguir)

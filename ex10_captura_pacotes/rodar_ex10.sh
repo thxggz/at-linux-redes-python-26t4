@@ -9,7 +9,8 @@ mkdir -p evidencias
 
 "$PY" -u captura_analise.py 30 > evidencias/saida_captura_analise.txt 2>&1 &
 CAPTURA=$!
-until grep -q "Capturando" evidencias/saida_captura_analise.txt 2>/dev/null; do sleep 0.5; done
+for i in $(seq 40); do grep -q "Capturando" evidencias/saida_captura_analise.txt 2>/dev/null && break; sleep 0.5; done
+grep -q "Capturando" evidencias/saida_captura_analise.txt || { echo "a captura não iniciou:"; cat evidencias/saida_captura_analise.txt; exit 1; }
 sleep 1
 
 bash gerar_trafego.sh | tee evidencias/trafego_gerado.txt

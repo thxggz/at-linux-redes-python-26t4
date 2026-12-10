@@ -4,6 +4,7 @@
 
 import socket
 import argparse
+import time
 from datetime import datetime
 
 SERVIDOR = ("127.0.0.1", 5000)
@@ -15,19 +16,28 @@ def log(texto):
 
 
 def enviar_com_confirmacao(sock, msg_id, texto, timeout, tentativas):
-    pacote = f"{msg_id}:{texto}".encode("utf-8")
-    sock.settimeout(timeout)
     for tentativa in range(1, tentativas + 1):
+        # O datagrama leva o número da tentativa, assim o servidor também sabe que é retransmissão
+        pacote = f"{msg_id}:{tentativa}:{texto}".encode("utf-8")
         if tentativa == 1:
             log(f"ID {msg_id}: ENVIO ORIGINAL {pacote.decode()!r}")
         else:
-            log(f"ID {msg_id}: RETRANSMISSÃO {tentativa - 1} (tentativa {tentativa} de {tentativas})")
+            log(f"ID {msg_id}: RETRANSMISSÃO {tentativa - 1} (tentativa {tentativa} de {tentativas}) {pacote.decode()!r}")
         sock.sendto(pacote, SERVIDOR)
+        # O timeout vale para a tentativa inteira: respostas ignoradas não reiniciam a espera
+        limite = time.monotonic() + timeout
         try:
             # Espera o ACK deste ID; um ACK atrasado de outra mensagem é ignorado
             while True:
-                resposta, _ = sock.recvfrom(1024)
-                resposta = resposta.decode("utf-8")
+                restante = limite - time.monotonic()
+                if restante <= 0:
+                    raise socket.timeout
+                sock.settimeout(restante)
+                resposta, origem = sock.recvfrom(1024)
+                if origem != SERVIDOR:
+                    log(f"ID {msg_id}: datagrama de {origem} ignorado (não veio do servidor)")
+                    continue
+                resposta = resposta.decode("utf-8", errors="replace")
                 if resposta == f"ACK:{msg_id}":
                     log(f"ID {msg_id}: CONFIRMAÇÃO RECEBIDA ({resposta}) na tentativa {tentativa}")
                     return tentativa

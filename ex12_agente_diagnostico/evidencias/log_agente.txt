@@ -1,72 +1,79 @@
-[19:55:15.906] Agente aguardando em 0.0.0.0:9500 | clientes permitidos: ['127.0.0.1', '172.20.144.1']
-[19:55:16.283] Conexão de 172.20.144.1:62551
-[19:55:16.295]   requisição (73 bytes): {'comando': 'diagnostico', 'dominio': 'example.org', 'portas': '20-1024'}
-[19:55:16.296]   válida: domínio=example.org portas=20-1024; coletando...
-[19:55:21.374]   relatório enviado (2933 bytes, coleta em 5.08 s)
-[19:55:21.377] Conexão com 172.20.144.1:62551 fechada
-[19:55:21.458] Conexão de 127.0.0.1:48528
-[19:55:21.458]   requisição (73 bytes): {'comando': 'diagnostico', 'dominio': 'wikipedia.org', 'portas': '1-100'}
-[19:55:21.459]   válida: domínio=wikipedia.org portas=1-100; coletando...
-[19:55:26.496]   relatório enviado (2878 bytes, coleta em 5.04 s)
-[19:55:26.497] Conexão com 127.0.0.1:48528 fechada
-[19:55:26.573] Conexão de 127.0.0.1:36884
-[19:55:26.574]   requisição (87 bytes): {'comando': 'diagnostico', 'dominio': 'nao-existe-at-redes.invalid', 'portas': '20-30'}
-[19:55:26.574]   válida: domínio=nao-existe-at-redes.invalid portas=20-30; coletando...
-[19:55:31.602]   relatório enviado (2889 bytes, coleta em 5.03 s)
-[19:55:31.603] Conexão com 127.0.0.1:36884 fechada
-[19:55:31.697] Conexão de 127.0.0.1:36890
-[19:55:31.698]   requisição (76 bytes): {'comando': 'diagnostico', 'dominio': 'example.org;ls', 'portas': '20-1024'}
-[19:55:31.698]   ERRO PARAMETRO_INVALIDO: domínio inválido: 'example.org;ls'
-[19:55:31.699] Conexão com 127.0.0.1:36890 fechada
-[19:55:31.765] Conexão de 127.0.0.1:36892
-[19:55:31.766]   requisição (73 bytes): {'comando': 'diagnostico', 'dominio': 'example.org', 'portas': '1-70000'}
-[19:55:31.768]   ERRO PARAMETRO_INVALIDO: faixa de portas inválida: '1-70000' (use 'inicio-fim' entre 1 e 65535)
-[19:55:31.770] Conexão com 127.0.0.1:36892 fechada
-[19:55:31.838] Conexão de 127.0.0.1:36896
-[19:55:31.839]   requisição (72 bytes): {'comando': 'diagnostico', 'dominio': 'example.org', 'portas': '1-5000'}
-[19:55:31.839]   ERRO PARAMETRO_INVALIDO: faixa de portas grande demais: 5000 portas (máximo 1024)
-[19:55:31.839] Conexão com 127.0.0.1:36896 fechada
-[19:55:31.911] Conexão de 127.0.0.1:36908
-[19:55:31.911]   requisição (69 bytes): {'comando': 'diagnostico', 'dominio': 'example.org', 'portas': 'abc'}
-[19:55:31.911]   ERRO PARAMETRO_INVALIDO: faixa de portas inválida: 'abc' (use 'inicio-fim' entre 1 e 65535)
-[19:55:31.912] Conexão com 127.0.0.1:36908 fechada
-[19:55:31.983] Conexão de 127.0.0.1:36912
-[19:55:31.984]   requisição (67 bytes): {'comando': 'shell', 'dominio': 'example.org', 'portas': '20-1024'}
-[19:55:31.986]   ERRO PARAMETRO_INVALIDO: comando 'shell' não permitido (permitidos: ['diagnostico'])
-[19:55:31.987] Conexão com 127.0.0.1:36912 fechada
-[19:55:32.061] Conexão de 172.20.146.107:51840
-[19:55:32.062]   ERRO IP_NAO_PERMITIDO: 172.20.146.107 não está na lista de clientes permitidos
-[19:55:32.062] Conexão com 172.20.146.107:51840 fechada
-[19:55:32.111] Conexão de 127.0.0.1:51364
-[19:55:32.111]   ERRO JSON_INVALIDO: o corpo da requisição não é um JSON válido
-[19:55:32.112] Conexão com 127.0.0.1:51364 fechada
-[19:55:32.112] Conexão de 127.0.0.1:51368
-[19:55:32.112]   requisição (9 bytes): [1, 2, 3]
-[19:55:32.113]   ERRO PARAMETRO_INVALIDO: a requisição deve ser um objeto JSON
-[19:55:32.113] Conexão com 127.0.0.1:51368 fechada
-[19:55:32.114] Conexão de 127.0.0.1:51372
-[19:55:32.114]   requisição (50 bytes): {'comando': 'diagnostico', 'executar': 'rm -rf /'}
-[19:55:32.114]   ERRO PARAMETRO_INVALIDO: campos não permitidos: ['executar'] (permitidos: ['comando', 'dominio', 'portas'])
-[19:55:32.115] Conexão com 127.0.0.1:51372 fechada
-[19:55:32.115] Conexão de 127.0.0.1:51382
-[19:55:32.115]   requisição (57 bytes): {'comando': 'diagnostico', 'dominio': 'example.org /etc'}
-[19:55:32.115]   ERRO PARAMETRO_INVALIDO: domínio inválido: 'example.org /etc'
-[19:55:32.116] Conexão com 127.0.0.1:51382 fechada
-[19:55:32.116] Conexão de 127.0.0.1:51396
-[19:55:32.117]   requisição (47 bytes): {'comando': 'diagnostico', 'portas': '1024-20'}
-[19:55:32.117]   ERRO PARAMETRO_INVALIDO: faixa de portas inválida: '1024-20' (use 'inicio-fim' entre 1 e 65535)
-[19:55:32.117] Conexão com 127.0.0.1:51396 fechada
-[19:55:32.118] Conexão de 127.0.0.1:51398
-[19:55:32.118]   ERRO REQUISICAO_INVALIDA: tamanho declarado 100000 fora do limite (1 a 4096 bytes)
-[19:55:32.118] Conexão com 127.0.0.1:51398 fechada
-[19:55:32.119] Conexão de 127.0.0.1:51408
-[19:55:37.124]   ERRO TIMEOUT: requisição não chegou completa em 5 s
-[19:55:37.126] Conexão com 127.0.0.1:51408 fechada
-[19:55:37.127] Conexão de 127.0.0.1:51410
-[19:55:42.133]   ERRO TIMEOUT: requisição não chegou completa em 5 s
-[19:55:42.135] Conexão com 127.0.0.1:51410 fechada
-[19:55:42.136] Conexão de 127.0.0.1:42884
-[19:55:42.137]   cliente fechou a conexão sem enviar requisição
-[19:55:42.137] Conexão com 127.0.0.1:42884 fechada
-[19:55:42.166] Encerrando (sinal SIGTERM)
-[19:55:42.167] Socket de escuta fechado. Agente encerrado.
+[20:44:36.466] Agente aguardando em 0.0.0.0:9500 | clientes permitidos: ['127.0.0.1', '172.20.144.1']
+[20:44:37.021] Conexão de 172.20.144.1:63424
+[20:44:37.043]   requisição (73 bytes): {'comando': 'diagnostico', 'dominio': 'example.org', 'portas': '20-1024'}
+[20:44:37.048]   válida: domínio=example.org portas=20-1024; coletando...
+[20:44:42.120]   relatório enviado (2933 bytes, coleta em 5.07 s)
+[20:44:42.121] Conexão com 172.20.144.1:63424 fechada
+[20:44:42.214] Conexão de 127.0.0.1:49662
+[20:44:42.214]   requisição (73 bytes): {'comando': 'diagnostico', 'dominio': 'wikipedia.org', 'portas': '1-100'}
+[20:44:42.215]   válida: domínio=wikipedia.org portas=1-100; coletando...
+[20:44:47.238]   relatório enviado (2878 bytes, coleta em 5.02 s)
+[20:44:47.240] Conexão com 127.0.0.1:49662 fechada
+[20:44:47.323] Conexão de 127.0.0.1:49668
+[20:44:47.323]   requisição (87 bytes): {'comando': 'diagnostico', 'dominio': 'nao-existe-at-redes.invalid', 'portas': '20-30'}
+[20:44:47.323]   válida: domínio=nao-existe-at-redes.invalid portas=20-30; coletando...
+[20:44:52.349]   relatório enviado (2889 bytes, coleta em 5.03 s)
+[20:44:52.350] Conexão com 127.0.0.1:49668 fechada
+[20:44:52.431] Conexão de 127.0.0.1:49812
+[20:44:52.433]   requisição (76 bytes): {'comando': 'diagnostico', 'dominio': 'example.org;ls', 'portas': '20-1024'}
+[20:44:52.434]   ERRO PARAMETRO_INVALIDO: domínio inválido: 'example.org;ls'
+[20:44:52.435] Conexão com 127.0.0.1:49812 fechada
+[20:44:52.499] Conexão de 127.0.0.1:49814
+[20:44:52.499]   requisição (73 bytes): {'comando': 'diagnostico', 'dominio': 'example.org', 'portas': '1-70000'}
+[20:44:52.500]   ERRO PARAMETRO_INVALIDO: faixa de portas inválida: '1-70000' (use 'inicio-fim' entre 1 e 65535)
+[20:44:52.500] Conexão com 127.0.0.1:49814 fechada
+[20:44:52.573] Conexão de 127.0.0.1:49830
+[20:44:52.573]   requisição (72 bytes): {'comando': 'diagnostico', 'dominio': 'example.org', 'portas': '1-5000'}
+[20:44:52.573]   ERRO PARAMETRO_INVALIDO: faixa de portas grande demais: 5000 portas (máximo 1024)
+[20:44:52.574] Conexão com 127.0.0.1:49830 fechada
+[20:44:52.639] Conexão de 127.0.0.1:49842
+[20:44:52.639]   requisição (69 bytes): {'comando': 'diagnostico', 'dominio': 'example.org', 'portas': 'abc'}
+[20:44:52.640]   ERRO PARAMETRO_INVALIDO: faixa de portas inválida: 'abc' (use 'inicio-fim' entre 1 e 65535)
+[20:44:52.640] Conexão com 127.0.0.1:49842 fechada
+[20:44:52.703] Conexão de 127.0.0.1:49846
+[20:44:52.704]   requisição (67 bytes): {'comando': 'shell', 'dominio': 'example.org', 'portas': '20-1024'}
+[20:44:52.705]   ERRO PARAMETRO_INVALIDO: comando 'shell' não permitido (permitidos: ['diagnostico'])
+[20:44:52.705] Conexão com 127.0.0.1:49846 fechada
+[20:44:52.775] Conexão de 172.20.146.107:38616
+[20:44:52.776]   ERRO IP_NAO_PERMITIDO: 172.20.146.107 não está na lista de clientes permitidos
+[20:44:52.777] Conexão com 172.20.146.107:38616 fechada
+[20:44:52.822] Conexão de 127.0.0.1:49852
+[20:44:52.823]   ERRO JSON_INVALIDO: o corpo da requisição não é um JSON válido
+[20:44:52.823] Conexão com 127.0.0.1:49852 fechada
+[20:44:52.824] Conexão de 127.0.0.1:49854
+[20:44:52.824]   requisição (9 bytes): [1, 2, 3]
+[20:44:52.824]   ERRO PARAMETRO_INVALIDO: a requisição deve ser um objeto JSON
+[20:44:52.825] Conexão com 127.0.0.1:49854 fechada
+[20:44:52.825] Conexão de 127.0.0.1:49862
+[20:44:52.825]   requisição (50 bytes): {'comando': 'diagnostico', 'executar': 'rm -rf /'}
+[20:44:52.826]   ERRO PARAMETRO_INVALIDO: campos não permitidos: ['executar'] (permitidos: ['comando', 'dominio', 'portas'])
+[20:44:52.826] Conexão com 127.0.0.1:49862 fechada
+[20:44:52.827] Conexão de 127.0.0.1:49876
+[20:44:52.827]   requisição (57 bytes): {'comando': 'diagnostico', 'dominio': 'example.org /etc'}
+[20:44:52.827]   ERRO PARAMETRO_INVALIDO: domínio inválido: 'example.org /etc'
+[20:44:52.828] Conexão com 127.0.0.1:49876 fechada
+[20:44:52.828] Conexão de 127.0.0.1:49878
+[20:44:52.828]   requisição (47 bytes): {'comando': 'diagnostico', 'portas': '1024-20'}
+[20:44:52.829]   ERRO PARAMETRO_INVALIDO: faixa de portas inválida: '1024-20' (use 'inicio-fim' entre 1 e 65535)
+[20:44:52.829] Conexão com 127.0.0.1:49878 fechada
+[20:44:52.830] Conexão de 127.0.0.1:49890
+[20:44:52.830]   requisição (48 bytes): {'comando': 'diagnostico', 'portas': '1-²'}
+[20:44:52.830]   ERRO PARAMETRO_INVALIDO: faixa de portas inválida: '1-²' (use 'inicio-fim' entre 1 e 65535)
+[20:44:52.831] Conexão com 127.0.0.1:49890 fechada
+[20:44:52.831] Conexão de 127.0.0.1:49900
+[20:44:52.832]   ERRO REQUISICAO_INVALIDA: tamanho declarado 100000 fora do limite (1 a 4096 bytes)
+[20:44:52.832] Conexão com 127.0.0.1:49900 fechada
+[20:44:52.833] Conexão de 127.0.0.1:49902
+[20:44:57.838]   ERRO TIMEOUT: requisição não chegou completa em 5 s
+[20:44:57.840] Conexão com 127.0.0.1:49902 fechada
+[20:44:57.841] Conexão de 127.0.0.1:49908
+[20:45:02.847]   ERRO TIMEOUT: requisição não chegou completa em 5 s
+[20:45:02.847] Conexão com 127.0.0.1:49908 fechada
+[20:45:02.848] Conexão de 127.0.0.1:41676
+[20:45:07.851]   ERRO TIMEOUT: requisição não chegou completa em 5 s
+[20:45:07.852] Conexão com 127.0.0.1:41676 fechada
+[20:45:07.853] Conexão de 127.0.0.1:41688
+[20:45:07.854]   cliente fechou a conexão sem enviar requisição
+[20:45:07.855] Conexão com 127.0.0.1:41688 fechada
+[20:45:07.905] Encerrando (sinal SIGTERM)
+[20:45:07.907] Socket de escuta fechado. Agente encerrado.

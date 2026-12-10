@@ -1,11 +1,11 @@
 {
   "status": "ok",
-  "gerado_em": "2026-12-09T19:55:26",
+  "gerado_em": "2026-12-09T20:44:52",
   "cliente": "127.0.0.1",
   "parametros": {
     "comando": "diagnostico",
-    "dominio": "wikipedia.org",
-    "portas": "1-100"
+    "dominio": "nao-existe-at-redes.invalid",
+    "portas": "20-30"
   },
   "limites": {
     "varredura_alvo": "127.0.0.1",
@@ -31,7 +31,7 @@
           "172.20.146.107"
         ],
         "ipv6": [
-          "fe80::215:5dff:feac:52a4%eth0"
+          "fe80::215:5dff:feac:5b2b%eth0"
         ]
       }
     },
@@ -47,7 +47,7 @@
         "protocolo": "tcp",
         "endereco": "0.0.0.0",
         "processos": [
-          "sshd (pid 429)"
+          "sshd (pid 469)"
         ]
       },
       {
@@ -55,7 +55,7 @@
         "protocolo": "tcp",
         "endereco": "::",
         "processos": [
-          "sshd (pid 429)"
+          "sshd (pid 469)"
         ]
       },
       {
@@ -111,7 +111,7 @@
         "protocolo": "udp",
         "endereco": "127.0.0.1",
         "processos": [
-          "chronyd (pid 211)"
+          "chronyd (pid 217)"
         ]
       },
       {
@@ -119,7 +119,7 @@
         "protocolo": "udp",
         "endereco": "::1",
         "processos": [
-          "chronyd (pid 211)"
+          "chronyd (pid 217)"
         ]
       },
       {
@@ -127,7 +127,7 @@
         "protocolo": "tcp",
         "endereco": "0.0.0.0",
         "processos": [
-          "python (pid 431)"
+          "python (pid 831)"
         ]
       }
     ],
@@ -155,21 +155,17 @@
       }
     ],
     "dns": {
-      "dominio": "wikipedia.org",
+      "dominio": "nao-existe-at-redes.invalid",
       "servidores": [
         "10.255.255.254"
       ],
-      "A": [
-        "195.200.68.224"
-      ],
-      "AAAA": [
-        "2a02:ec80:700:ed1a::1"
-      ]
+      "A": "erro: NXDOMAIN",
+      "AAAA": "erro: NXDOMAIN"
     },
     "varredura": {
       "alvo": "127.0.0.1",
-      "faixa": "1-100",
-      "portas_testadas": 100,
+      "faixa": "20-30",
+      "portas_testadas": 11,
       "abertas": [
         22
       ]
@@ -178,16 +174,16 @@
       "interface": "lo",
       "filtro": "tcp or udp",
       "limite_segundos": 5,
-      "pacotes": 235,
-      "tcp": 231,
+      "pacotes": 57,
+      "tcp": 53,
       "udp": 4,
-      "syn": 105,
-      "rst": 102,
+      "syn": 16,
+      "rst": 13,
       "dns": 4,
       "pares_principais": [
         {
           "par": "127.0.0.1 -> 127.0.0.1",
-          "pacotes": 213
+          "pacotes": 35
         },
         {
           "par": "10.255.255.254 -> 10.255.255.254",
@@ -207,6 +203,6 @@
         }
       ]
     },
-    "tempo_coleta_s": 5.04
+    "tempo_coleta_s": 5.03
   }
 }

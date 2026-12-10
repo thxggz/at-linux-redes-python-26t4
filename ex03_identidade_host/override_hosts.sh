@@ -28,6 +28,9 @@ executar() {
     rodar "ping -c 1 -W 2 $NOME"
 
     echo "===== 2. Backup do arquivo ====="
+    echo "Hash do arquivo original (para provar no final que ele voltou igual):"
+    rodar "sha256sum /etc/hosts"
+    HASH_ORIGINAL=$(sha256sum < /etc/hosts)
     rodar "cp -p /etc/hosts $BACKUP"
     rodar "ls -l /etc/hosts $BACKUP"
     # Rollback garantido: se o script parar no meio, o arquivo original volta
@@ -36,6 +39,7 @@ executar() {
     echo "===== 3. Override ====="
     echo "$IP_OVERRIDE   $NOME   # override temporario do Ex. 3" >> /etc/hosts
     rodar "tail -2 /etc/hosts"
+    rodar "sha256sum /etc/hosts"
 
     echo "===== 4. Efeito na resolução ====="
     rodar "getent ahostsv4 $NOME"
@@ -46,12 +50,14 @@ executar() {
 
     echo "===== 5. Reversão ====="
     rodar "cp -p $BACKUP /etc/hosts"
-    if diff "$BACKUP" /etc/hosts; then
-        echo ">>> /etc/hosts IGUAL ao original (diff vazio)"
+    rodar "tail -2 /etc/hosts"
+    rodar "sha256sum /etc/hosts"
+    if [ "$(sha256sum < /etc/hosts)" = "$HASH_ORIGINAL" ]; then
+        echo ">>> /etc/hosts IGUAL ao original (mesmo sha256 de antes do override)"
         rm "$BACKUP"
         trap - EXIT
     else
-        echo ">>> ATENÇÃO: /etc/hosts diferente do backup"
+        echo ">>> ATENÇÃO: /etc/hosts diferente do original"
     fi
     echo
     rodar "getent ahostsv4 $NOME"

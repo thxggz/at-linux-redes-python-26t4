@@ -1,27 +1,28 @@
-Ex. 4 - Estado do socket durante e depois da sessão telnet - 09/12/2026 19:25:29
+Ex. 4 - Estado do socket durante e depois da sessão telnet - 09/12/2026 21:09:28
+Processo telnet: pid 3990 | porta local escolhida pelo kernel: 37842
 
 ===== 1. Durante a sessão (resposta já recebida, conexão ainda aberta) =====
-$ ss -tanp '( dport = :80 )'
-State Recv-Q Send-Q  Local Address:Port    Peer Address:PortProcess                         
-ESTAB 0      0      172.20.146.107:53740 172.66.157.237:80   users:(("telnet",pid=442,fd=3))
+$ ss -tanp '( sport = :37842 and dport = :80 )'
+State Recv-Q Send-Q  Local Address:Port   Peer Address:PortProcess                          
+ESTAB 0      0      172.20.146.107:37842 104.20.26.136:80   users:(("telnet",pid=3990,fd=3))
 
-$ netstat -tnp | grep ':80 '
-tcp        0      0 172.20.146.107:53740    172.66.157.237:80       ESTABLISHED 442/telnet          
+$ netstat -tnp | grep ':37842 '
+tcp        0      0 172.20.146.107:37842    104.20.26.136:80        ESTABLISHED 3990/telnet         
 
-$ lsof -nP -iTCP:80 -sTCP:ESTABLISHED
-COMMAND PID USER FD   TYPE DEVICE SIZE/OFF NODE NAME
-telnet  442 root 3u  IPv4  38368      0t0  TCP 172.20.146.107:53740->172.66.157.237:80 (ESTABLISHED)
+$ lsof -nP -a -p 3990 -iTCP
+COMMAND  PID USER FD   TYPE DEVICE SIZE/OFF NODE NAME
+telnet  3990 root 3u  IPv4  17399      0t0  TCP 172.20.146.107:37842->104.20.26.136:80 (ESTABLISHED)
 
 $ pgrep -a telnet
-442 telnet example.org 80
+3990 telnet example.org 80
 
 Resumo (netstat): porta local | IP:porta remoto | estado | PID/processo
-   172.20.146.107:53740 | 172.66.157.237:80 | ESTABLISHED | 442/telnet
+   172.20.146.107:37842 | 104.20.26.136:80 | ESTABLISHED | 3990/telnet
 
 ===== 2. Depois do quit (o telnet fechou a conexão primeiro) =====
-$ ss -tano '( dport = :80 )'
-State     Recv-Q Send-Q  Local Address:Port    Peer Address:Port
-TIME-WAIT 0      0      172.20.146.107:53740 172.66.157.237:80   timer:(timewait,58sec,0)
+$ ss -tano '( sport = :37842 )'
+State     Recv-Q Send-Q  Local Address:Port   Peer Address:Port
+TIME-WAIT 0      0      172.20.146.107:37842 104.20.26.136:80   timer:(timewait,58sec,0)
 
 $ pgrep -l telnet || echo 'nenhum processo telnet em execução'
 nenhum processo telnet em execução

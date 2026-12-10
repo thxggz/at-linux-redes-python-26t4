@@ -1,4 +1,4 @@
-Ex. 2 - Alteração controlada de rotas - 09/12/2026 19:20:02
+Ex. 2 - Alteração controlada de rotas - 09/12/2026 20:41:53
 
 ===== 1. Estado atual da tabela de rotas =====
 $ ip route
@@ -74,6 +74,10 @@ default via 172.20.144.1 dev eth0 proto kernel
 
 $ ip route get 203.0.113.10
 203.0.113.10 via 172.20.144.1 dev eth0 src 172.20.146.107 uid 0 
+    cache 
+
+$ ip route get 203.0.113.11
+203.0.113.11 via 172.20.144.1 dev eth0 src 172.20.146.107 uid 0 
     cache 
 
 Comparação do estado original com o estado final:

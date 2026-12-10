@@ -1,12 +1,12 @@
 $ ss -ulnp '( sport = :5000 )'   (nada escutando na porta 5000)
 State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
 
-[19:37:40.226] Cliente UDP -> 127.0.0.1:5000 | mensagens=1 timeout=0.5s tentativas=3
-[19:37:40.226] ID 1: ENVIO ORIGINAL '1:Mensagem 1'
-[19:37:40.727] ID 1: TIMEOUT (0.5 s sem ACK)
-[19:37:40.727] ID 1: RETRANSMISSÃO 1 (tentativa 2 de 3)
-[19:37:41.228] ID 1: TIMEOUT (0.5 s sem ACK)
-[19:37:41.228] ID 1: RETRANSMISSÃO 2 (tentativa 3 de 3)
-[19:37:41.729] ID 1: TIMEOUT (0.5 s sem ACK)
-[19:37:41.729] ID 1: DESISTIU após 3 tentativas sem confirmação
-[19:37:41.729] Resumo: 1 mensagens, 0 confirmadas, 1 sem confirmação, 2 retransmissões
+[20:43:49.709] Cliente UDP -> 127.0.0.1:5000 | mensagens=1 timeout=0.5s tentativas=3
+[20:43:49.709] ID 1: ENVIO ORIGINAL '1:1:Mensagem 1'
+[20:43:50.210] ID 1: TIMEOUT (0.5 s sem ACK)
+[20:43:50.210] ID 1: RETRANSMISSÃO 1 (tentativa 2 de 3) '1:2:Mensagem 1'
+[20:43:50.711] ID 1: TIMEOUT (0.5 s sem ACK)
+[20:43:50.711] ID 1: RETRANSMISSÃO 2 (tentativa 3 de 3) '1:3:Mensagem 1'
+[20:43:51.212] ID 1: TIMEOUT (0.5 s sem ACK)
+[20:43:51.212] ID 1: DESISTIU após 3 tentativas sem confirmação
+[20:43:51.212] Resumo: 1 mensagens, 0 confirmadas, 1 sem confirmação, 2 retransmissões

@@ -1,12 +1,12 @@
-Script started on 2026-12-09 19:25:24-03:00 [COMMAND="telnet example.org 80" <not executed on terminal>]
-Trying 172.66.157.237...
+Script started on 2026-12-09 21:09:24-03:00 [COMMAND="telnet example.org 80" <not executed on terminal>]
+Trying 104.20.26.136...
 Connected to example.org.
 Escape character is '^]'.
 GET / HTTP/1.1
 Host: example.org
 
 HTTP/1.1 200 OK
-Date: Wed, 09 Dec 2026 22:25:28 GMT
+Date: Thu, 10 Dec 2026 00:09:27 GMT
 Content-Type: text/html; charset=utf-8
 Transfer-Encoding: chunked
 Connection: keep-alive
@@ -14,10 +14,10 @@ Server: cloudflare
 Last-Modified: Wed, 09 Dec 2026 18:18:51 GMT
 Allow: GET, HEAD
 Accept-Ranges: bytes
-Age: 5384
+Age: 11623
 Cache-Control: max-age=14400
 cf-cache-status: HIT
-CF-RAY: a6776d00184ce2b0-GIG
+CF-RAY: a678055afd6fc72e-GIG
 alt-svc: h3=":443"; ma=86400
 
 241
@@ -29,4 +29,4 @@ alt-svc: h3=":443"; ma=86400
 telnet> quit
 Connection closed.
 
-Script done on 2026-12-09 19:25:34-03:00 [COMMAND_EXIT_CODE="0"]
+Script done on 2026-12-09 21:09:31-03:00 [COMMAND_EXIT_CODE="0"]

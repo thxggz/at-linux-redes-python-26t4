@@ -1,52 +1,68 @@
-Capturando na interface 'lo' com filtro 'tcp port 8080' por 20 segundos...
-  [19:41:40.194] pedido   127.0.0.1:44256 -> 127.0.0.1:8080    84 bytes  GET /status HTTP/1.1
-  [19:41:40.194] resposta 127.0.0.1:8080 -> 127.0.0.1:44256   265 bytes  HTTP/1.1 200 OK
-  [19:41:40.201] pedido   127.0.0.1:44268 -> 127.0.0.1:8080   170 bytes  POST /mensagens HTTP/1.1
-  [19:41:40.201] resposta 127.0.0.1:8080 -> 127.0.0.1:44268   235 bytes  HTTP/1.1 201 Created
-  [19:41:40.207] pedido   127.0.0.1:44278 -> 127.0.0.1:8080    90 bytes  DELETE /mensagens HTTP/1.1
-  [19:41:40.208] resposta 127.0.0.1:8080 -> 127.0.0.1:44278   273 bytes  HTTP/1.1 405 Method Not Allowed
-  [19:41:40.214] pedido   127.0.0.1:44280 -> 127.0.0.1:8080    88 bytes  GET /nao-existe HTTP/1.1
-  [19:41:40.214] resposta 127.0.0.1:8080 -> 127.0.0.1:44280   233 bytes  HTTP/1.1 404 Not Found
-  [19:41:40.268] pedido   127.0.0.1:58361 -> 127.0.0.1:8080    70 bytes  GET / HTTP/1.1
-  [19:41:40.268] resposta 127.0.0.1:8080 -> 127.0.0.1:58361   261 bytes  HTTP/1.1 200 OK
-  [19:41:40.273] pedido   127.0.0.1:43777 -> 127.0.0.1:8080    76 bytes  GET /status HTTP/1.1
-  [19:41:40.273] resposta 127.0.0.1:8080 -> 127.0.0.1:43777   265 bytes  HTTP/1.1 200 OK
-  [19:41:40.278] pedido   127.0.0.1:54935 -> 127.0.0.1:8080    79 bytes  GET /mensagens HTTP/1.1
-  [19:41:40.278] resposta 127.0.0.1:8080 -> 127.0.0.1:54935   223 bytes  HTTP/1.1 200 OK
-  [19:41:40.283] pedido   127.0.0.1:39261 -> 127.0.0.1:8080   162 bytes  POST /mensagens HTTP/1.1
-  [19:41:40.283] resposta 127.0.0.1:8080 -> 127.0.0.1:39261   235 bytes  HTTP/1.1 201 Created
-  [19:41:40.287] pedido   127.0.0.1:34589 -> 127.0.0.1:8080   161 bytes  POST /mensagens HTTP/1.1
-  [19:41:40.288] resposta 127.0.0.1:8080 -> 127.0.0.1:34589   234 bytes  HTTP/1.1 201 Created
-  [19:41:40.292] pedido   127.0.0.1:53085 -> 127.0.0.1:8080    79 bytes  GET /mensagens HTTP/1.1
-  [19:41:40.292] resposta 127.0.0.1:8080 -> 127.0.0.1:53085   305 bytes  HTTP/1.1 200 OK
-  [19:41:40.296] pedido   127.0.0.1:53857 -> 127.0.0.1:8080    82 bytes  DELETE /mensagens HTTP/1.1
-  [19:41:40.296] resposta 127.0.0.1:8080 -> 127.0.0.1:53857   273 bytes  HTTP/1.1 405 Method Not Allowed
-  [19:41:40.300] pedido   127.0.0.1:57957 -> 127.0.0.1:8080   150 bytes  PUT /status HTTP/1.1
-  [19:41:40.300] resposta 127.0.0.1:8080 -> 127.0.0.1:57957   258 bytes  HTTP/1.1 405 Method Not Allowed
-  [19:41:40.309] pedido   127.0.0.1:34445 -> 127.0.0.1:8080    75 bytes  BREW /cafe HTTP/1.1
-  [19:41:40.309] resposta 127.0.0.1:8080 -> 127.0.0.1:34445   252 bytes  HTTP/1.1 501 Not Implemented
-  [19:41:40.313] pedido   127.0.0.1:36745 -> 127.0.0.1:8080   126 bytes  POST /mensagens HTTP/1.1
-  [19:41:40.313] resposta 127.0.0.1:8080 -> 127.0.0.1:36745   259 bytes  HTTP/1.1 411 Length Required
-  [19:41:40.318] pedido   127.0.0.1:36951 -> 127.0.0.1:8080   147 bytes  POST /mensagens HTTP/1.1
-  [19:41:40.318] resposta 127.0.0.1:8080 -> 127.0.0.1:36951   243 bytes  HTTP/1.1 400 Bad Request
-  [19:41:40.323] pedido   127.0.0.1:32817 -> 127.0.0.1:8080  2147 bytes  POST /mensagens HTTP/1.1
-  [19:41:40.323] resposta 127.0.0.1:8080 -> 127.0.0.1:32817   252 bytes  HTTP/1.1 413 Payload Too Large
-  [19:41:40.326] pedido   127.0.0.1:38003 -> 127.0.0.1:8080    16 bytes  OLA SERVIDOR
-  [19:41:40.326] resposta 127.0.0.1:8080 -> 127.0.0.1:38003   261 bytes  HTTP/1.1 400 Bad Request
-  [19:41:40.330] pedido   127.0.0.1:37765 -> 127.0.0.1:8080    70 bytes  GET / HTTP/2.0
-  [19:41:40.330] resposta 127.0.0.1:8080 -> 127.0.0.1:37765   275 bytes  HTTP/1.1 505 HTTP Version Not Supported
-  [19:41:40.334] pedido   127.0.0.1:56169 -> 127.0.0.1:8080    76 bytes  GET /status HTTP/1.1
-  [19:41:40.334] resposta 127.0.0.1:8080 -> 127.0.0.1:56169   266 bytes  HTTP/1.1 200 OK
-  [19:41:40.338] pedido   127.0.0.2:54565 -> 127.0.0.1:8080    75 bytes  GET /admin HTTP/1.1
-  [19:41:40.338] resposta 127.0.0.1:8080 -> 127.0.0.2:54565   228 bytes  HTTP/1.1 404 Not Found
-  [19:41:40.342] pedido   127.0.0.2:45291 -> 127.0.0.1:8080    82 bytes  GET /wp-login.php HTTP/1.1
-  [19:41:40.342] resposta 127.0.0.1:8080 -> 127.0.0.2:45291   235 bytes  HTTP/1.1 404 Not Found
-  [19:41:40.346] pedido   127.0.0.2:53789 -> 127.0.0.1:8080    74 bytes  GET /.env HTTP/1.1
-  [19:41:40.346] resposta 127.0.0.1:8080 -> 127.0.0.2:53789   227 bytes  HTTP/1.1 404 Not Found
-  [19:41:40.350] pedido   127.0.0.2:45357 -> 127.0.0.1:8080    80 bytes  GET /backup.zip HTTP/1.1
-  [19:41:40.350] resposta 127.0.0.1:8080 -> 127.0.0.2:45357   233 bytes  HTTP/1.1 404 Not Found
-  [19:41:40.354] pedido   127.0.0.2:48219 -> 127.0.0.1:8080    80 bytes  GET /config.php HTTP/1.1
-  [19:41:40.354] resposta 127.0.0.1:8080 -> 127.0.0.2:48219   233 bytes  HTTP/1.1 404 Not Found
-  [19:41:40.358] pedido   127.0.0.2:36939 -> 127.0.0.1:8080    80 bytes  GET /phpmyadmin HTTP/1.1
-  [19:41:40.358] resposta 127.0.0.1:8080 -> 127.0.0.2:36939   233 bytes  HTTP/1.1 404 Not Found
-Captura finalizada: 500 pacotes (50 segmentos com dados, 25 conexões abertas) gravados em evidencias/trafego_http.pcap
+Capturando na interface 'lo' com filtro 'tcp port 8080' por 25 segundos...
+  [20:44:03.512] pedido   127.0.0.1:35432 -> 127.0.0.1:8080    84 bytes  GET /status HTTP/1.1
+  [20:44:03.513] resposta 127.0.0.1:8080 -> 127.0.0.1:35432   265 bytes  HTTP/1.1 200 OK
+  [20:44:03.521] pedido   127.0.0.1:35438 -> 127.0.0.1:8080   170 bytes  POST /mensagens HTTP/1.1
+  [20:44:03.521] resposta 127.0.0.1:8080 -> 127.0.0.1:35438   235 bytes  HTTP/1.1 201 Created
+  [20:44:03.527] pedido   127.0.0.1:35440 -> 127.0.0.1:8080    90 bytes  DELETE /mensagens HTTP/1.1
+  [20:44:03.527] resposta 127.0.0.1:8080 -> 127.0.0.1:35440   285 bytes  HTTP/1.1 405 Method Not Allowed
+  [20:44:03.534] pedido   127.0.0.1:35456 -> 127.0.0.1:8080    88 bytes  GET /nao-existe HTTP/1.1
+  [20:44:03.534] resposta 127.0.0.1:8080 -> 127.0.0.1:35456   233 bytes  HTTP/1.1 404 Not Found
+  [20:44:03.576] pedido   127.0.0.1:54017 -> 127.0.0.1:8080    70 bytes  GET / HTTP/1.1
+  [20:44:03.576] resposta 127.0.0.1:8080 -> 127.0.0.1:54017   261 bytes  HTTP/1.1 200 OK
+  [20:44:03.581] pedido   127.0.0.1:50589 -> 127.0.0.1:8080    76 bytes  GET /status HTTP/1.1
+  [20:44:03.581] resposta 127.0.0.1:8080 -> 127.0.0.1:50589   265 bytes  HTTP/1.1 200 OK
+  [20:44:03.585] pedido   127.0.0.1:60453 -> 127.0.0.1:8080    79 bytes  GET /mensagens HTTP/1.1
+  [20:44:03.585] resposta 127.0.0.1:8080 -> 127.0.0.1:60453   223 bytes  HTTP/1.1 200 OK
+  [20:44:03.590] pedido   127.0.0.1:59985 -> 127.0.0.1:8080   162 bytes  POST /mensagens HTTP/1.1
+  [20:44:03.590] resposta 127.0.0.1:8080 -> 127.0.0.1:59985   235 bytes  HTTP/1.1 201 Created
+  [20:44:03.595] pedido   127.0.0.1:34361 -> 127.0.0.1:8080   161 bytes  POST /mensagens HTTP/1.1
+  [20:44:03.595] resposta 127.0.0.1:8080 -> 127.0.0.1:34361   234 bytes  HTTP/1.1 201 Created
+  [20:44:03.599] pedido   127.0.0.1:38933 -> 127.0.0.1:8080    79 bytes  GET /mensagens HTTP/1.1
+  [20:44:03.599] resposta 127.0.0.1:8080 -> 127.0.0.1:38933   305 bytes  HTTP/1.1 200 OK
+  [20:44:03.604] pedido   127.0.0.1:54771 -> 127.0.0.1:8080    81 bytes  GET /mensagens/1 HTTP/1.1
+  [20:44:03.604] resposta 127.0.0.1:8080 -> 127.0.0.1:54771   206 bytes  HTTP/1.1 200 OK
+  [20:44:03.608] pedido   127.0.0.1:49007 -> 127.0.0.1:8080    77 bytes  HEAD /status HTTP/1.1
+  [20:44:03.608] resposta 127.0.0.1:8080 -> 127.0.0.1:49007   167 bytes  HTTP/1.1 200 OK
+  [20:44:03.614] pedido   127.0.0.1:57501 -> 127.0.0.1:8080    89 bytes  GET /status?formato=json HTTP/1.1
+  [20:44:03.614] resposta 127.0.0.1:8080 -> 127.0.0.1:57501   266 bytes  HTTP/1.1 200 OK
+  [20:44:03.620] pedido   127.0.0.1:45439 -> 127.0.0.1:8080    82 bytes  GET /mensagens/99 HTTP/1.1
+  [20:44:03.620] resposta 127.0.0.1:8080 -> 127.0.0.1:45439   235 bytes  HTTP/1.1 404 Not Found
+  [20:44:03.625] pedido   127.0.0.1:46893 -> 127.0.0.1:8080    82 bytes  DELETE /mensagens HTTP/1.1
+  [20:44:03.625] resposta 127.0.0.1:8080 -> 127.0.0.1:46893   285 bytes  HTTP/1.1 405 Method Not Allowed
+  [20:44:03.629] pedido   127.0.0.1:57241 -> 127.0.0.1:8080   150 bytes  PUT /status HTTP/1.1
+  [20:44:03.629] resposta 127.0.0.1:8080 -> 127.0.0.1:57241   270 bytes  HTTP/1.1 405 Method Not Allowed
+  [20:44:03.633] pedido   127.0.0.1:41311 -> 127.0.0.1:8080    75 bytes  BREW /cafe HTTP/1.1
+  [20:44:03.633] resposta 127.0.0.1:8080 -> 127.0.0.1:41311   252 bytes  HTTP/1.1 501 Not Implemented
+  [20:44:03.638] pedido   127.0.0.1:40907 -> 127.0.0.1:8080   126 bytes  POST /mensagens HTTP/1.1
+  [20:44:03.638] resposta 127.0.0.1:8080 -> 127.0.0.1:40907   259 bytes  HTTP/1.1 411 Length Required
+  [20:44:03.642] pedido   127.0.0.1:36733 -> 127.0.0.1:8080   147 bytes  POST /mensagens HTTP/1.1
+  [20:44:03.642] resposta 127.0.0.1:8080 -> 127.0.0.1:36733   243 bytes  HTTP/1.1 400 Bad Request
+  [20:44:03.647] pedido   127.0.0.1:46315 -> 127.0.0.1:8080   153 bytes  POST /mensagens HTTP/1.1
+  [20:44:03.647] resposta 127.0.0.1:8080 -> 127.0.0.1:46315   256 bytes  HTTP/1.1 400 Bad Request
+  [20:44:03.652] pedido   127.0.0.1:43517 -> 127.0.0.1:8080   147 bytes  POST /mensagens HTTP/1.1
+  [20:44:03.652] resposta 127.0.0.1:8080 -> 127.0.0.1:43517   254 bytes  HTTP/1.1 400 Bad Request
+  [20:44:03.656] pedido   127.0.0.1:38709 -> 127.0.0.1:8080   148 bytes  POST /mensagens HTTP/1.1
+  [20:44:03.656] resposta 127.0.0.1:8080 -> 127.0.0.1:38709   238 bytes  HTTP/1.1 400 Bad Request
+  [20:44:03.661] pedido   127.0.0.1:54709 -> 127.0.0.1:8080  2147 bytes  POST /mensagens HTTP/1.1
+  [20:44:03.661] resposta 127.0.0.1:8080 -> 127.0.0.1:54709   252 bytes  HTTP/1.1 413 Payload Too Large
+  [20:44:03.665] pedido   127.0.0.1:48363 -> 127.0.0.1:8080    16 bytes  OLA SERVIDOR
+  [20:44:03.665] resposta 127.0.0.1:8080 -> 127.0.0.1:48363   261 bytes  HTTP/1.1 400 Bad Request
+  [20:44:03.669] pedido   127.0.0.1:50159 -> 127.0.0.1:8080    70 bytes  GET / HTTP/2.0
+  [20:44:03.669] resposta 127.0.0.1:8080 -> 127.0.0.1:50159   275 bytes  HTTP/1.1 505 HTTP Version Not Supported
+  [20:44:03.673] pedido   127.0.0.1:57023 -> 127.0.0.1:8080    48 bytes  GET / HTTP/1.1
+  [20:44:03.673] resposta 127.0.0.1:8080 -> 127.0.0.1:57023   242 bytes  HTTP/1.1 400 Bad Request
+  [20:44:03.678] pedido   127.0.0.1:33427 -> 127.0.0.1:8080    76 bytes  GET /status HTTP/1.1
+  [20:44:03.678] resposta 127.0.0.1:8080 -> 127.0.0.1:33427   266 bytes  HTTP/1.1 200 OK
+  [20:44:03.684] pedido   127.0.0.2:45211 -> 127.0.0.1:8080    75 bytes  GET /admin HTTP/1.1
+  [20:44:03.684] resposta 127.0.0.1:8080 -> 127.0.0.2:45211   228 bytes  HTTP/1.1 404 Not Found
+  [20:44:03.689] pedido   127.0.0.2:41391 -> 127.0.0.1:8080    82 bytes  GET /wp-login.php HTTP/1.1
+  [20:44:03.689] resposta 127.0.0.1:8080 -> 127.0.0.2:41391   235 bytes  HTTP/1.1 404 Not Found
+  [20:44:03.693] pedido   127.0.0.2:38621 -> 127.0.0.1:8080    74 bytes  GET /.env HTTP/1.1
+  [20:44:03.693] resposta 127.0.0.1:8080 -> 127.0.0.2:38621   227 bytes  HTTP/1.1 404 Not Found
+  [20:44:03.698] pedido   127.0.0.2:35603 -> 127.0.0.1:8080    80 bytes  GET /backup.zip HTTP/1.1
+  [20:44:03.698] resposta 127.0.0.1:8080 -> 127.0.0.2:35603   233 bytes  HTTP/1.1 404 Not Found
+  [20:44:03.703] pedido   127.0.0.2:52869 -> 127.0.0.1:8080    80 bytes  GET /config.php HTTP/1.1
+  [20:44:03.703] resposta 127.0.0.1:8080 -> 127.0.0.2:52869   233 bytes  HTTP/1.1 404 Not Found
+  [20:44:03.707] pedido   127.0.0.2:50387 -> 127.0.0.1:8080    80 bytes  GET /phpmyadmin HTTP/1.1
+  [20:44:03.707] resposta 127.0.0.1:8080 -> 127.0.0.2:50387   233 bytes  HTTP/1.1 404 Not Found
+Captura finalizada: 660 pacotes (66 segmentos com dados, 33 conexões abertas) gravados em evidencias/trafego_http.pcap

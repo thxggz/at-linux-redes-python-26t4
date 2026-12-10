@@ -30,7 +30,10 @@ def receber_resposta(sock):
     if len(cabecalho) < 4:
         return None
     tamanho = unpack("!I", cabecalho)[0]
-    return json.loads(receber_exato(sock, tamanho).decode("utf-8"))
+    try:
+        return json.loads(receber_exato(sock, tamanho).decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return {"status": "erro", "codigo": "RESPOSTA_FORA_DO_PROTOCOLO"}
 
 
 def enviar(sock, texto, ajuste=0):
@@ -74,4 +77,13 @@ CENARIOS = {
 
 escolhidos = sys.argv[1:] if len(sys.argv) > 1 else ["normal", "maior", "menor"]
 for nome in escolhidos:
-    cenario(nome, CENARIOS[nome])
+    try:
+        cenario(nome, CENARIOS[nome])
+    except ConnectionRefusedError:
+        print(f"  erro: nada escutando em {HOST}:{PORTA} (o servidor está rodando?)")
+        sys.exit(1)
+    except socket.timeout:
+        print("  erro: o servidor não respondeu em 10 s")
+    except KeyError:
+        print(f"cenário desconhecido: {nome} (use normal, maior ou menor)")
+        sys.exit(1)

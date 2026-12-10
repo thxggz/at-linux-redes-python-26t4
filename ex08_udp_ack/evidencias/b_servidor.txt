@@ -1,5 +1,5 @@
-[19:37:39.139] Servidor UDP aguardando em 127.0.0.1:5000 (perder=[] perder_ack=[])
-[19:37:39.639] ID 1 recebido de ('127.0.0.1', 49495): 'Mensagem 1'
-[19:37:39.640] ACK:1 enviado para ('127.0.0.1', 49495)
-[19:37:39.642] ID 2 recebido de ('127.0.0.1', 49495): 'Mensagem 2'
-[19:37:39.643] ACK:2 enviado para ('127.0.0.1', 49495)
+[20:43:48.592] Servidor UDP aguardando em 127.0.0.1:5000 (perder=[] perder_ack=[])
+[20:43:49.093] ID 1 (RETRANSMISSÃO, tentativa 4) recebido de 127.0.0.1:56058: 'Mensagem 1'
+[20:43:49.094] ACK:1 enviado para 127.0.0.1:56058
+[20:43:49.096] ID 2 (envio original) recebido de 127.0.0.1:56058: 'Mensagem 2'
+[20:43:49.096] ACK:2 enviado para 127.0.0.1:56058

@@ -1,11 +1,11 @@
 {
   "status": "ok",
-  "gerado_em": "2026-12-09T19:55:21",
-  "cliente": "172.20.144.1",
+  "gerado_em": "2026-12-09T20:44:47",
+  "cliente": "127.0.0.1",
   "parametros": {
     "comando": "diagnostico",
-    "dominio": "example.org",
-    "portas": "20-1024"
+    "dominio": "wikipedia.org",
+    "portas": "1-100"
   },
   "limites": {
     "varredura_alvo": "127.0.0.1",
@@ -31,7 +31,7 @@
           "172.20.146.107"
         ],
         "ipv6": [
-          "fe80::215:5dff:feac:52a4%eth0"
+          "fe80::215:5dff:feac:5b2b%eth0"
         ]
       }
     },
@@ -47,7 +47,7 @@
         "protocolo": "tcp",
         "endereco": "0.0.0.0",
         "processos": [
-          "sshd (pid 429)"
+          "sshd (pid 469)"
         ]
       },
       {
@@ -55,7 +55,7 @@
         "protocolo": "tcp",
         "endereco": "::",
         "processos": [
-          "sshd (pid 429)"
+          "sshd (pid 469)"
         ]
       },
       {
@@ -111,7 +111,7 @@
         "protocolo": "udp",
         "endereco": "127.0.0.1",
         "processos": [
-          "chronyd (pid 211)"
+          "chronyd (pid 217)"
         ]
       },
       {
@@ -119,7 +119,7 @@
         "protocolo": "udp",
         "endereco": "::1",
         "processos": [
-          "chronyd (pid 211)"
+          "chronyd (pid 217)"
         ]
       },
       {
@@ -127,7 +127,7 @@
         "protocolo": "tcp",
         "endereco": "0.0.0.0",
         "processos": [
-          "python (pid 431)"
+          "python (pid 831)"
         ]
       }
     ],
@@ -155,23 +155,21 @@
       }
     ],
     "dns": {
-      "dominio": "example.org",
+      "dominio": "wikipedia.org",
       "servidores": [
         "10.255.255.254"
       ],
       "A": [
-        "172.66.157.237",
-        "104.20.26.136"
+        "195.200.68.224"
       ],
       "AAAA": [
-        "2606:4700:10::6814:1a88",
-        "2606:4700:10::ac42:9ded"
+        "2a02:ec80:700:ed1a::1"
       ]
     },
     "varredura": {
       "alvo": "127.0.0.1",
-      "faixa": "20-1024",
-      "portas_testadas": 1005,
+      "faixa": "1-100",
+      "portas_testadas": 100,
       "abertas": [
         22
       ]
@@ -180,16 +178,16 @@
       "interface": "lo",
       "filtro": "tcp or udp",
       "limite_segundos": 5,
-      "pacotes": 2045,
-      "tcp": 2041,
+      "pacotes": 236,
+      "tcp": 232,
       "udp": 4,
-      "syn": 1010,
-      "rst": 1007,
+      "syn": 105,
+      "rst": 102,
       "dns": 4,
       "pares_principais": [
         {
           "par": "127.0.0.1 -> 127.0.0.1",
-          "pacotes": 2023
+          "pacotes": 214
         },
         {
           "par": "10.255.255.254 -> 10.255.255.254",
@@ -209,6 +207,6 @@
         }
       ]
     },
-    "tempo_coleta_s": 5.08
+    "tempo_coleta_s": 5.02
   }
 }

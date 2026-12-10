@@ -4,7 +4,7 @@
 *   Trying [2a02:ec80:700:ed1a::1]:80...
 * Immediate connect fail for 2a02:ec80:700:ed1a::1: Network is unreachable
 *   Trying 195.200.68.224:80...
-* Established connection to www.wikipedia.org (195.200.68.224 port 80) from 172.20.146.107 port 54334 
+* Established connection to www.wikipedia.org (195.200.68.224 port 80) from 172.20.146.107 port 40000 
 * using HTTP/1.x
 => Send header, 81 bytes (0x51)
 0000: GET / HTTP/1.1

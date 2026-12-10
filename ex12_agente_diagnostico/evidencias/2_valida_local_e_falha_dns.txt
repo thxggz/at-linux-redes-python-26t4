@@ -1,29 +1,29 @@
 ===== 2. Requisição válida local, com outros parâmetros =====
 $ python3 agente_cliente.py 127.0.0.1 --dominio wikipedia.org --portas 1-100
 Consultando o agente 127.0.0.1:9500 com {'comando': 'diagnostico', 'dominio': 'wikipedia.org', 'portas': '1-100'}
-Conectado de 127.0.0.1:48528
-Relatório recebido (2878 bytes) e salvo em relatorios/relatorio_127.0.0.1_20261209_195526.json
+Conectado de 127.0.0.1:49662
+Relatório recebido (2878 bytes) e salvo em relatorios/relatorio_127.0.0.1_20261209_204447.json
   hostname: KIKIN-NOTEBOOK
   enderecos:
       lo: {"ipv4": ["127.0.0.1", "10.255.255.254"], "ipv6": ["::1"]}
-      eth0: {"ipv4": ["172.20.146.107"], "ipv6": ["fe80::215:5dff:feac:52a4%eth0"]}
+      eth0: {"ipv4": ["172.20.146.107"], "ipv6": ["fe80::215:5dff:feac:5b2b%eth0"]}
   rota_padrao:
       ipv4: "default via 172.20.144.1 dev eth0 proto kernel"
       gateway: "172.20.144.1"
       interface: "eth0"
       ipv6: "sem rota padrão IPv6"
   portas_em_escuta:
-      {"porta": 22, "protocolo": "tcp", "endereco": "0.0.0.0", "processos": ["sshd (pid 429)"]}
-      {"porta": 22, "protocolo": "tcp", "endereco": "::", "processos": ["sshd (pid 429)"]}
+      {"porta": 22, "protocolo": "tcp", "endereco": "0.0.0.0", "processos": ["sshd (pid 469)"]}
+      {"porta": 22, "protocolo": "tcp", "endereco": "::", "processos": ["sshd (pid 469)"]}
       {"porta": 53, "protocolo": "tcp", "endereco": "10.255.255.254", "processos": ["sem processo visível (socket do sistema)"]}
       {"porta": 53, "protocolo": "tcp", "endereco": "127.0.0.53", "processos": ["systemd-resolved (pid 79)"]}
       {"porta": 53, "protocolo": "tcp", "endereco": "127.0.0.54", "processos": ["systemd-resolved (pid 79)"]}
       {"porta": 53, "protocolo": "udp", "endereco": "10.255.255.254", "processos": ["sem processo visível (socket do sistema)"]}
       {"porta": 53, "protocolo": "udp", "endereco": "127.0.0.53", "processos": ["systemd-resolved (pid 79)"]}
       {"porta": 53, "protocolo": "udp", "endereco": "127.0.0.54", "processos": ["systemd-resolved (pid 79)"]}
-      {"porta": 323, "protocolo": "udp", "endereco": "127.0.0.1", "processos": ["chronyd (pid 211)"]}
-      {"porta": 323, "protocolo": "udp", "endereco": "::1", "processos": ["chronyd (pid 211)"]}
-      {"porta": 9500, "protocolo": "tcp", "endereco": "0.0.0.0", "processos": ["python (pid 431)"]}
+      {"porta": 323, "protocolo": "udp", "endereco": "127.0.0.1", "processos": ["chronyd (pid 217)"]}
+      {"porta": 323, "protocolo": "udp", "endereco": "::1", "processos": ["chronyd (pid 217)"]}
+      {"porta": 9500, "protocolo": "tcp", "endereco": "0.0.0.0", "processos": ["python (pid 831)"]}
   testes_tcp_locais:
       {"destino": "127.0.0.1:22", "resultado": "conectou"}
       {"destino": "10.255.255.254:53", "resultado": "conectou"}
@@ -44,42 +44,42 @@ Relatório recebido (2878 bytes) e salvo em relatorios/relatorio_127.0.0.1_20261
       interface: "lo"
       filtro: "tcp or udp"
       limite_segundos: 5
-      pacotes: 235
-      tcp: 231
+      pacotes: 236
+      tcp: 232
       udp: 4
       syn: 105
       rst: 102
       dns: 4
-      pares_principais: [{"par": "127.0.0.1 -> 127.0.0.1", "pacotes": 213}, {"par": "10.255.255.254 -> 10.255.255.254", "pacotes": 10}, {"par": "127.0.0.1 -> 127.0.0.53", "pacotes": 4}, {"par": "127.0.0.1 -> 127.0.0.54", "pacotes": 4}, {"par": "127.0.0.53 -> 127.0.0.1", "pacotes": 2}]
-  tempo_coleta_s: 5.04
+      pares_principais: [{"par": "127.0.0.1 -> 127.0.0.1", "pacotes": 214}, {"par": "10.255.255.254 -> 10.255.255.254", "pacotes": 10}, {"par": "127.0.0.1 -> 127.0.0.53", "pacotes": 4}, {"par": "127.0.0.1 -> 127.0.0.54", "pacotes": 4}, {"par": "127.0.0.53 -> 127.0.0.1", "pacotes": 2}]
+  tempo_coleta_s: 5.02
 código de saída: 0
 
 ===== 3. Domínio com formato válido mas inexistente: a coleta de DNS falha e o resto continua =====
 $ python3 agente_cliente.py 127.0.0.1 --dominio nao-existe-at-redes.invalid --portas 20-30
 Consultando o agente 127.0.0.1:9500 com {'comando': 'diagnostico', 'dominio': 'nao-existe-at-redes.invalid', 'portas': '20-30'}
-Conectado de 127.0.0.1:36884
-Relatório recebido (2889 bytes) e salvo em relatorios/relatorio_127.0.0.1_20261209_195531.json
+Conectado de 127.0.0.1:49668
+Relatório recebido (2889 bytes) e salvo em relatorios/relatorio_127.0.0.1_20261209_204452.json
   hostname: KIKIN-NOTEBOOK
   enderecos:
       lo: {"ipv4": ["127.0.0.1", "10.255.255.254"], "ipv6": ["::1"]}
-      eth0: {"ipv4": ["172.20.146.107"], "ipv6": ["fe80::215:5dff:feac:52a4%eth0"]}
+      eth0: {"ipv4": ["172.20.146.107"], "ipv6": ["fe80::215:5dff:feac:5b2b%eth0"]}
   rota_padrao:
       ipv4: "default via 172.20.144.1 dev eth0 proto kernel"
       gateway: "172.20.144.1"
       interface: "eth0"
       ipv6: "sem rota padrão IPv6"
   portas_em_escuta:
-      {"porta": 22, "protocolo": "tcp", "endereco": "0.0.0.0", "processos": ["sshd (pid 429)"]}
-      {"porta": 22, "protocolo": "tcp", "endereco": "::", "processos": ["sshd (pid 429)"]}
+      {"porta": 22, "protocolo": "tcp", "endereco": "0.0.0.0", "processos": ["sshd (pid 469)"]}
+      {"porta": 22, "protocolo": "tcp", "endereco": "::", "processos": ["sshd (pid 469)"]}
       {"porta": 53, "protocolo": "tcp", "endereco": "10.255.255.254", "processos": ["sem processo visível (socket do sistema)"]}
       {"porta": 53, "protocolo": "tcp", "endereco": "127.0.0.53", "processos": ["systemd-resolved (pid 79)"]}
       {"porta": 53, "protocolo": "tcp", "endereco": "127.0.0.54", "processos": ["systemd-resolved (pid 79)"]}
       {"porta": 53, "protocolo": "udp", "endereco": "10.255.255.254", "processos": ["sem processo visível (socket do sistema)"]}
       {"porta": 53, "protocolo": "udp", "endereco": "127.0.0.53", "processos": ["systemd-resolved (pid 79)"]}
       {"porta": 53, "protocolo": "udp", "endereco": "127.0.0.54", "processos": ["systemd-resolved (pid 79)"]}
-      {"porta": 323, "protocolo": "udp", "endereco": "127.0.0.1", "processos": ["chronyd (pid 211)"]}
-      {"porta": 323, "protocolo": "udp", "endereco": "::1", "processos": ["chronyd (pid 211)"]}
-      {"porta": 9500, "protocolo": "tcp", "endereco": "0.0.0.0", "processos": ["python (pid 431)"]}
+      {"porta": 323, "protocolo": "udp", "endereco": "127.0.0.1", "processos": ["chronyd (pid 217)"]}
+      {"porta": 323, "protocolo": "udp", "endereco": "::1", "processos": ["chronyd (pid 217)"]}
+      {"porta": 9500, "protocolo": "tcp", "endereco": "0.0.0.0", "processos": ["python (pid 831)"]}
   testes_tcp_locais:
       {"destino": "127.0.0.1:22", "resultado": "conectou"}
       {"destino": "10.255.255.254:53", "resultado": "conectou"}

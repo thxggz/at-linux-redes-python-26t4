@@ -101,7 +101,8 @@ runbook() {
     resultado $? "$IP_EXTERNO responde: a rota default leva o tráfego para fora"
 
     etapa 9 "Configuração de DNS"
-    rodar "cat /etc/resolv.conf"
+    # a linha search traz o domínio da VPN instalada no Windows; ele é ocultado na evidência
+    rodar "sed -E 's/^search .*\\.ts\\.net/search [domínio da VPN do Windows ocultado]/' /etc/resolv.conf"
     rodar "resolvectl dns"
     grep -q "^nameserver" /etc/resolv.conf
     resultado $? "existe pelo menos um servidor DNS configurado"

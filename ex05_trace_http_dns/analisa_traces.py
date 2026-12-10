@@ -5,7 +5,8 @@
 import re
 import sys
 
-# Headers de resposta que vou mostrar
+# Headers que vou mostrar: os da requisição (enviados pelo curl) e os da resposta
+HEADERS_ENVIO = ["host", "user-agent", "accept"]
 HEADERS_PRINCIPAIS = ["location", "content-type", "content-length", "server", "date", "cache-control", "connection"]
 
 
@@ -60,11 +61,15 @@ def ler_trace(caminho):
                 # Linha de requisição: "GET / HTTP/1.1" (ou HTTP/2)
                 if len(partes) == 3 and partes[2].startswith("HTTP/"):
                     atual = {"metodo": partes[0], "caminho": partes[1], "versao": partes[2],
-                             "host": "", "status": "", "headers": {},
+                             "host": "", "status": "", "headers_envio": {}, "headers": {},
                              "ip_remoto": ip_atual, "porta_remota": porta_atual}
                     requisicoes.append(atual)
-                elif texto.lower().startswith("host:") and atual is not None:
-                    atual["host"] = texto.split(":", 1)[1].strip()
+                elif ":" in texto and atual is not None:
+                    nome, valor = texto.split(":", 1)
+                    if nome.lower() in HEADERS_ENVIO:
+                        atual["headers_envio"][nome.lower()] = valor.strip()
+                    if nome.lower() == "host":
+                        atual["host"] = valor.strip()
             elif bloco == "recebido":
                 # Cada bloco "Recv header" tem um header só; o trace quebra linhas longas
                 # a cada 64 bytes, então junto as partes antes de interpretar
@@ -98,6 +103,9 @@ def mostrar(caminho):
         print(f"  Caminho .....: {req['caminho']} ({req['versao']})")
         print(f"  Status code .: {req['status']}")
         print(f"  IP remoto ...: {req['ip_remoto']} porta {req['porta_remota']}")
+        print("  Headers principais da requisição:")
+        for nome, valor in req["headers_envio"].items():
+            print(f"     {nome}: {valor}")
         print("  Headers principais da resposta:")
         for nome, valor in req["headers"].items():
             print(f"     {nome}: {valor}")

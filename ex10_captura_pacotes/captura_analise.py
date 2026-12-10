@@ -30,7 +30,8 @@ def iniciou():
 
 pacotes = sniff(iface=INTERFACE, filter=FILTRO, timeout=SEGUNDOS, started_callback=iniciou)
 wrpcap(ARQUIVO, pacotes)
-ipv4 = [p for p in pacotes if p.haslayer(IP)]
+# Só pacotes IPv4 com cabeçalho TCP ou UDP (um fragmento IP que não seja o primeiro não tem as portas)
+ipv4 = [p for p in pacotes if p.haslayer(IP) and (p.haslayer(TCP) or p.haslayer(UDP))]
 
 # ---------- Resumo objetivo ----------
 print(f"\n===== RESUMO ({ARQUIVO}) =====")

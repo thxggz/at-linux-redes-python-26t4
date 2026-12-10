@@ -7,6 +7,11 @@
 PASTA=$(cd "$(dirname "$0")" && pwd)
 EVID="$PASTA/evidencias"
 
+if [ "$(id -u)" -ne 0 ]; then
+    echo "Execute como root: sudo bash $0"
+    exit 1
+fi
+
 # Rota de teste: um único endereço (/32) da faixa 203.0.113.0/24 (TEST-NET-3, RFC 5737),
 # reservada para documentação e que não é usada por nenhum serviço real.
 DESTINO="203.0.113.10"
@@ -54,6 +59,10 @@ executar() {
 
     echo "===== 3. Alteração: rota manual de escopo restrito ====="
     rodar "ip route add $ROTA dev $INTERFACE scope link"
+    if [ -z "$(ip route show $ROTA)" ]; then
+        echo ">>> A rota não foi adicionada. Abortando."
+        exit 1
+    fi
     rodar "ip route"
     ip route > "$EVID/rotas_com_rota_manual.txt"
     echo "Diferença na tabela (antes x depois da alteração):"
@@ -73,6 +82,7 @@ executar() {
     rodar "ip route"
     ip route > "$EVID/rotas_depois.txt"
     rodar "ip route get $DESTINO"
+    rodar "ip route get $VIZINHO"
     echo "Comparação do estado original com o estado final:"
     if diff "$EVID/rotas_antes.txt" "$EVID/rotas_depois.txt"; then
         echo ">>> Tabela de rotas IGUAL ao estado original (diff vazio)"

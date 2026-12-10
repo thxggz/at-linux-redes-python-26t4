@@ -1,29 +1,29 @@
 ===== 1. Requisição válida feita do Windows (consulta remota ao agente no WSL) =====
 $ python.exe agente_cliente.py 172.20.146.107 --dominio example.org --portas 20-1024
 Consultando o agente 172.20.146.107:9500 com {'comando': 'diagnostico', 'dominio': 'example.org', 'portas': '20-1024'}
-Conectado de 172.20.144.1:62551
-Relatório recebido (2933 bytes) e salvo em relatorios\relatorio_172.20.146.107_20261209_195521.json
+Conectado de 172.20.144.1:63424
+Relatório recebido (2933 bytes) e salvo em relatorios\relatorio_172.20.146.107_20261209_204442.json
   hostname: KIKIN-NOTEBOOK
   enderecos:
       lo: {"ipv4": ["127.0.0.1", "10.255.255.254"], "ipv6": ["::1"]}
-      eth0: {"ipv4": ["172.20.146.107"], "ipv6": ["fe80::215:5dff:feac:52a4%eth0"]}
+      eth0: {"ipv4": ["172.20.146.107"], "ipv6": ["fe80::215:5dff:feac:5b2b%eth0"]}
   rota_padrao:
       ipv4: "default via 172.20.144.1 dev eth0 proto kernel"
       gateway: "172.20.144.1"
       interface: "eth0"
       ipv6: "sem rota padrão IPv6"
   portas_em_escuta:
-      {"porta": 22, "protocolo": "tcp", "endereco": "0.0.0.0", "processos": ["sshd (pid 429)"]}
-      {"porta": 22, "protocolo": "tcp", "endereco": "::", "processos": ["sshd (pid 429)"]}
+      {"porta": 22, "protocolo": "tcp", "endereco": "0.0.0.0", "processos": ["sshd (pid 469)"]}
+      {"porta": 22, "protocolo": "tcp", "endereco": "::", "processos": ["sshd (pid 469)"]}
       {"porta": 53, "protocolo": "tcp", "endereco": "10.255.255.254", "processos": ["sem processo visível (socket do sistema)"]}
       {"porta": 53, "protocolo": "tcp", "endereco": "127.0.0.53", "processos": ["systemd-resolved (pid 79)"]}
       {"porta": 53, "protocolo": "tcp", "endereco": "127.0.0.54", "processos": ["systemd-resolved (pid 79)"]}
       {"porta": 53, "protocolo": "udp", "endereco": "10.255.255.254", "processos": ["sem processo visível (socket do sistema)"]}
       {"porta": 53, "protocolo": "udp", "endereco": "127.0.0.53", "processos": ["systemd-resolved (pid 79)"]}
       {"porta": 53, "protocolo": "udp", "endereco": "127.0.0.54", "processos": ["systemd-resolved (pid 79)"]}
-      {"porta": 323, "protocolo": "udp", "endereco": "127.0.0.1", "processos": ["chronyd (pid 211)"]}
-      {"porta": 323, "protocolo": "udp", "endereco": "::1", "processos": ["chronyd (pid 211)"]}
-      {"porta": 9500, "protocolo": "tcp", "endereco": "0.0.0.0", "processos": ["python (pid 431)"]}
+      {"porta": 323, "protocolo": "udp", "endereco": "127.0.0.1", "processos": ["chronyd (pid 217)"]}
+      {"porta": 323, "protocolo": "udp", "endereco": "::1", "processos": ["chronyd (pid 217)"]}
+      {"porta": 9500, "protocolo": "tcp", "endereco": "0.0.0.0", "processos": ["python (pid 831)"]}
   testes_tcp_locais:
       {"destino": "127.0.0.1:22", "resultado": "conectou"}
       {"destino": "10.255.255.254:53", "resultado": "conectou"}
@@ -33,7 +33,7 @@ Relatório recebido (2933 bytes) e salvo em relatorios\relatorio_172.20.146.107_
   dns:
       dominio: "example.org"
       servidores: ["10.255.255.254"]
-      A: ["172.66.157.237", "104.20.26.136"]
+      A: ["104.20.26.136", "172.66.157.237"]
       AAAA: ["2606:4700:10::6814:1a88", "2606:4700:10::ac42:9ded"]
   varredura:
       alvo: "127.0.0.1"
@@ -44,12 +44,12 @@ Relatório recebido (2933 bytes) e salvo em relatorios\relatorio_172.20.146.107_
       interface: "lo"
       filtro: "tcp or udp"
       limite_segundos: 5
-      pacotes: 2045
-      tcp: 2041
+      pacotes: 2047
+      tcp: 2043
       udp: 4
       syn: 1010
       rst: 1007
       dns: 4
-      pares_principais: [{"par": "127.0.0.1 -> 127.0.0.1", "pacotes": 2023}, {"par": "10.255.255.254 -> 10.255.255.254", "pacotes": 10}, {"par": "127.0.0.1 -> 127.0.0.53", "pacotes": 4}, {"par": "127.0.0.1 -> 127.0.0.54", "pacotes": 4}, {"par": "127.0.0.53 -> 127.0.0.1", "pacotes": 2}]
-  tempo_coleta_s: 5.08
+      pares_principais: [{"par": "127.0.0.1 -> 127.0.0.1", "pacotes": 2024}, {"par": "10.255.255.254 -> 10.255.255.254", "pacotes": 10}, {"par": "127.0.0.1 -> 127.0.0.53", "pacotes": 4}, {"par": "127.0.0.1 -> 127.0.0.54", "pacotes": 4}, {"par": "127.0.0.53 -> 127.0.0.1", "pacotes": 3}]
+  tempo_coleta_s: 5.07
 código de saída: 0

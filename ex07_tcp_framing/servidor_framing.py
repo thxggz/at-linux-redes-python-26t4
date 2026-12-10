@@ -17,7 +17,8 @@ from struct import pack, unpack
 HOST = "127.0.0.1"
 PORTA = 9000
 TAMANHO_MAXIMO = 1024    # maior mensagem aceita, em bytes
-TIMEOUT_LEITURA = 3.0    # segundos esperando o restante de uma mensagem
+TIMEOUT_OCIOSO = 30.0    # segundos esperando a próxima mensagem (cliente parado entre mensagens)
+TIMEOUT_LEITURA = 3.0    # segundos esperando o restante de uma mensagem que já começou
 
 
 def log(texto):
@@ -27,17 +28,18 @@ def log(texto):
 
 def receber_exato(conn, quantidade):
     # Um recv pode devolver menos bytes do que o pedido, então repete até completar.
-    # Se o cliente fechar a conexão ou o tempo acabar, devolve só o que chegou.
+    # Devolve os dados e o motivo de ter parado: "completo", "fim" (o cliente fechou o envio)
+    # ou "timeout" (nada chegou dentro do tempo configurado no socket).
     dados = b""
     while len(dados) < quantidade:
         try:
             pedaco = conn.recv(quantidade - len(dados))
         except socket.timeout:
-            break
+            return dados, "timeout"
         if not pedaco:
-            break
+            return dados, "fim"
         dados += pedaco
-    return dados
+    return dados, "completo"
 
 
 def enviar_json(conn, resposta):
@@ -60,13 +62,18 @@ def encerrar_com_erro(conn):
 
 def atender(conn, addr):
     cliente = f"{addr[0]}:{addr[1]}"
-    conn.settimeout(TIMEOUT_LEITURA)
     numero = 0
-    # Várias mensagens na mesma conexão: lê cabeçalho + dados até o cliente fechar
+    # Várias mensagens na mesma conexão: lê cabeçalho + dados até o cliente fechar.
+    # Entre uma mensagem e outra o cliente pode ficar parado até TIMEOUT_OCIOSO; depois que o
+    # cabeçalho chega, o resto da mensagem precisa chegar em TIMEOUT_LEITURA.
     while True:
-        cabecalho = receber_exato(conn, 4)
+        conn.settimeout(TIMEOUT_OCIOSO)
+        cabecalho, motivo = receber_exato(conn, 4)
         if len(cabecalho) == 0:
-            log(f"{cliente} encerrou o envio (fim do fluxo ou {TIMEOUT_LEITURA:.0f} s sem dados)")
+            if motivo == "fim":
+                log(f"{cliente} encerrou o envio (FIN recebido)")
+            else:
+                log(f"{cliente} ficou {TIMEOUT_OCIOSO:.0f} s sem enviar nada, conexão fechada por ociosidade")
             return
         numero += 1
         if len(cabecalho) < 4:
@@ -88,14 +95,18 @@ def atender(conn, addr):
             return
 
         # Validação 2: os bytes recebidos precisam bater com o tamanho declarado
-        dados = receber_exato(conn, declarado)
+        conn.settimeout(TIMEOUT_LEITURA)
+        dados, motivo = receber_exato(conn, declarado)
         recebido = len(dados)
         if recebido != declarado:
-            log(f"{cliente} msg {numero}: ERRO INCONSISTENTE declarado={declarado} recebido={recebido}")
+            if motivo == "fim":
+                causa = "o cliente fechou o envio antes de completar"
+            else:
+                causa = f"nada mais chegou em {TIMEOUT_LEITURA:.0f} s"
+            log(f"{cliente} msg {numero}: ERRO INCONSISTENTE declarado={declarado} recebido={recebido} ({causa})")
             enviar_json(conn, {"status": "erro", "codigo": "TAMANHO_INCONSISTENTE", "mensagem": numero,
                                "declarado": declarado, "recebido": recebido,
-                               "detalhe": f"faltaram {declarado - recebido} bytes "
-                                          f"(a conexão fechou ou nada mais chegou em {TIMEOUT_LEITURA:.0f} s)"})
+                               "detalhe": f"faltaram {declarado - recebido} bytes ({causa})"})
             encerrar_com_erro(conn)
             return
 
@@ -122,4 +133,8 @@ with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as servidor:
         conn, addr = servidor.accept()
         with conn:
             log(f"Conexão de {addr[0]}:{addr[1]}")
-            atender(conn, addr)
+            # Um cliente que cai no meio (RST, pipe quebrado) não pode derrubar o servidor
+            try:
+                atender(conn, addr)
+            except OSError as erro:
+                log(f"{addr[0]}:{addr[1]} conexão interrompida: {erro}")

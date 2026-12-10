@@ -1,4 +1,4 @@
-Ex. 3 - Override no /etc/hosts - 09/12/2026 19:22:01
+Ex. 3 - Override no /etc/hosts - 09/12/2026 20:41:54
 
 ===== 1. Antes: como example.org é resolvido =====
 Ordem de consulta de nomes do sistema (files = /etc/hosts, depois dns):
@@ -20,32 +20,39 @@ ff02::1 ip6-allnodes
 ff02::2 ip6-allrouters
 
 $ getent ahostsv4 example.org
-104.20.26.136   STREAM example.org
-104.20.26.136   DGRAM  
-104.20.26.136   RAW    
-172.66.157.237  STREAM 
+172.66.157.237  STREAM example.org
 172.66.157.237  DGRAM  
 172.66.157.237  RAW    
+104.20.26.136   STREAM 
+104.20.26.136   DGRAM  
+104.20.26.136   RAW    
 
 $ ping -c 1 -W 2 example.org
-PING example.org (104.20.26.136) 56(84) bytes of data.
-64 bytes from 104.20.26.136: icmp_seq=1 ttl=55 time=24.3 ms
+PING example.org (172.66.157.237) 56(84) bytes of data.
+64 bytes from 172.66.157.237: icmp_seq=1 ttl=55 time=24.3 ms
 
 --- example.org ping statistics ---
 1 packets transmitted, 1 received, 0% packet loss, time 0ms
-rtt min/avg/max/mdev = 24.328/24.328/24.328/0.000 ms
+rtt min/avg/max/mdev = 24.282/24.282/24.282/0.000 ms
 
 ===== 2. Backup do arquivo =====
+Hash do arquivo original (para provar no final que ele voltou igual):
+$ sha256sum /etc/hosts
+db7b70cc6a891e1321f51e3cc37ff58e476c1b8fc130abba2f051e5ea3050029  /etc/hosts
+
 $ cp -p /etc/hosts /etc/hosts.bak_ex03
 
 $ ls -l /etc/hosts /etc/hosts.bak_ex03
--rw-r--r-- 1 root root 425 Dec  9 19:21 /etc/hosts
--rw-r--r-- 1 root root 425 Dec  9 19:21 /etc/hosts.bak_ex03
+-rw-r--r-- 1 root root 425 Dec  9 20:41 /etc/hosts
+-rw-r--r-- 1 root root 425 Dec  9 20:41 /etc/hosts.bak_ex03
 
 ===== 3. Override =====
 $ tail -2 /etc/hosts
 ff02::2 ip6-allrouters
 127.0.0.1   example.org   # override temporario do Ex. 3
+
+$ sha256sum /etc/hosts
+4f8462b6d656c7a79a430425235a6124607d1a437b1f7a55dfac1918c1b8f635  /etc/hosts
 
 ===== 4. Efeito na resolução =====
 $ getent ahostsv4 example.org
@@ -55,36 +62,43 @@ $ getent ahostsv4 example.org
 
 $ ping -c 1 -W 2 example.org
 PING example.org (127.0.0.1) 56(84) bytes of data.
-64 bytes from localhost (127.0.0.1): icmp_seq=1 ttl=64 time=0.275 ms
+64 bytes from localhost (127.0.0.1): icmp_seq=1 ttl=64 time=0.070 ms
 
 --- example.org ping statistics ---
 1 packets transmitted, 1 received, 0% packet loss, time 0ms
-rtt min/avg/max/mdev = 0.275/0.275/0.275/0.000 ms
+rtt min/avg/max/mdev = 0.070/0.070/0.070/0.000 ms
 
 O dig pergunta direto ao servidor DNS e não lê o /etc/hosts: o DNS continua igual.
 Ou seja, o override só vale para este host.
 $ dig +short example.org A
-104.20.26.136
 172.66.157.237
+104.20.26.136
 
 ===== 5. Reversão =====
 $ cp -p /etc/hosts.bak_ex03 /etc/hosts
 
->>> /etc/hosts IGUAL ao original (diff vazio)
+$ tail -2 /etc/hosts
+ff02::1 ip6-allnodes
+ff02::2 ip6-allrouters
+
+$ sha256sum /etc/hosts
+db7b70cc6a891e1321f51e3cc37ff58e476c1b8fc130abba2f051e5ea3050029  /etc/hosts
+
+>>> /etc/hosts IGUAL ao original (mesmo sha256 de antes do override)
 
 $ getent ahostsv4 example.org
-104.20.26.136   STREAM example.org
-104.20.26.136   DGRAM  
-104.20.26.136   RAW    
-172.66.157.237  STREAM 
+172.66.157.237  STREAM example.org
 172.66.157.237  DGRAM  
 172.66.157.237  RAW    
+104.20.26.136   STREAM 
+104.20.26.136   DGRAM  
+104.20.26.136   RAW    
 
 $ ping -c 1 -W 2 example.org
-PING example.org (104.20.26.136) 56(84) bytes of data.
-64 bytes from 104.20.26.136: icmp_seq=1 ttl=55 time=23.1 ms
+PING example.org (172.66.157.237) 56(84) bytes of data.
+64 bytes from 172.66.157.237: icmp_seq=1 ttl=55 time=22.4 ms
 
 --- example.org ping statistics ---
 1 packets transmitted, 1 received, 0% packet loss, time 0ms
-rtt min/avg/max/mdev = 23.147/23.147/23.147/0.000 ms
+rtt min/avg/max/mdev = 22.353/22.353/22.353/0.000 ms
 

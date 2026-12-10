@@ -1,147 +1,203 @@
 [
   {
     "ip": "127.0.0.1",
-    "porta": 58361,
+    "porta": 54017,
     "metodo": "GET",
     "caminho": "/",
     "status": 200
   },
   {
     "ip": "127.0.0.1",
-    "porta": 43777,
+    "porta": 50589,
     "metodo": "GET",
     "caminho": "/status",
     "status": 200
   },
   {
     "ip": "127.0.0.1",
-    "porta": 54935,
+    "porta": 60453,
     "metodo": "GET",
     "caminho": "/mensagens",
     "status": 200
   },
   {
     "ip": "127.0.0.1",
-    "porta": 39261,
+    "porta": 59985,
     "metodo": "POST",
     "caminho": "/mensagens",
     "status": 201
   },
   {
     "ip": "127.0.0.1",
-    "porta": 34589,
+    "porta": 34361,
     "metodo": "POST",
     "caminho": "/mensagens",
     "status": 201
   },
   {
     "ip": "127.0.0.1",
-    "porta": 53085,
+    "porta": 38933,
     "metodo": "GET",
     "caminho": "/mensagens",
     "status": 200
   },
   {
     "ip": "127.0.0.1",
-    "porta": 53857,
+    "porta": 54771,
+    "metodo": "GET",
+    "caminho": "/mensagens/1",
+    "status": 200
+  },
+  {
+    "ip": "127.0.0.1",
+    "porta": 49007,
+    "metodo": "HEAD",
+    "caminho": "/status",
+    "status": 200
+  },
+  {
+    "ip": "127.0.0.1",
+    "porta": 57501,
+    "metodo": "GET",
+    "caminho": "/status?formato=json",
+    "status": 200
+  },
+  {
+    "ip": "127.0.0.1",
+    "porta": 45439,
+    "metodo": "GET",
+    "caminho": "/mensagens/99",
+    "status": 404
+  },
+  {
+    "ip": "127.0.0.1",
+    "porta": 46893,
     "metodo": "DELETE",
     "caminho": "/mensagens",
     "status": 405
   },
   {
     "ip": "127.0.0.1",
-    "porta": 57957,
+    "porta": 57241,
     "metodo": "PUT",
     "caminho": "/status",
     "status": 405
   },
   {
     "ip": "127.0.0.1",
-    "porta": 34445,
+    "porta": 41311,
     "metodo": "BREW",
     "caminho": "/cafe",
     "status": 501
   },
   {
     "ip": "127.0.0.1",
-    "porta": 36745,
+    "porta": 40907,
     "metodo": "POST",
     "caminho": "/mensagens",
     "status": 411
   },
   {
     "ip": "127.0.0.1",
-    "porta": 36951,
+    "porta": 36733,
     "metodo": "POST",
     "caminho": "/mensagens",
     "status": 400
   },
   {
     "ip": "127.0.0.1",
-    "porta": 32817,
+    "porta": 46315,
+    "metodo": "POST",
+    "caminho": "/mensagens",
+    "status": 400
+  },
+  {
+    "ip": "127.0.0.1",
+    "porta": 43517,
+    "metodo": "POST",
+    "caminho": "/mensagens",
+    "status": 400
+  },
+  {
+    "ip": "127.0.0.1",
+    "porta": 38709,
+    "metodo": "POST",
+    "caminho": "/mensagens",
+    "status": 400
+  },
+  {
+    "ip": "127.0.0.1",
+    "porta": 54709,
     "metodo": "POST",
     "caminho": "/mensagens",
     "status": 413
   },
   {
     "ip": "127.0.0.1",
-    "porta": 38003,
+    "porta": 48363,
     "metodo": "OLA",
     "caminho": "-",
     "status": 400
   },
   {
     "ip": "127.0.0.1",
-    "porta": 37765,
+    "porta": 50159,
     "metodo": "GET",
     "caminho": "/",
     "status": 505
   },
   {
     "ip": "127.0.0.1",
-    "porta": 56169,
+    "porta": 57023,
+    "metodo": "GET",
+    "caminho": "/",
+    "status": 400
+  },
+  {
+    "ip": "127.0.0.1",
+    "porta": 33427,
     "metodo": "GET",
     "caminho": "/status",
     "status": 200
   },
   {
     "ip": "127.0.0.2",
-    "porta": 54565,
+    "porta": 45211,
     "metodo": "GET",
     "caminho": "/admin",
     "status": 404
   },
   {
     "ip": "127.0.0.2",
-    "porta": 45291,
+    "porta": 41391,
     "metodo": "GET",
     "caminho": "/wp-login.php",
     "status": 404
   },
   {
     "ip": "127.0.0.2",
-    "porta": 53789,
+    "porta": 38621,
     "metodo": "GET",
     "caminho": "/.env",
     "status": 404
   },
   {
     "ip": "127.0.0.2",
-    "porta": 45357,
+    "porta": 35603,
     "metodo": "GET",
     "caminho": "/backup.zip",
     "status": 404
   },
   {
     "ip": "127.0.0.2",
-    "porta": 48219,
+    "porta": 52869,
     "metodo": "GET",
     "caminho": "/config.php",
     "status": 404
   },
   {
     "ip": "127.0.0.2",
-    "porta": 36939,
+    "porta": 50387,
     "metodo": "GET",
     "caminho": "/phpmyadmin",
     "status": 404

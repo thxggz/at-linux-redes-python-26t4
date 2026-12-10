@@ -1,15 +1,15 @@
-Ex. 3 - Evidências de DHCP - 09/12/2026 19:24:04
+Ex. 3 - Evidências de DHCP - 09/12/2026 20:59:52
 
 ===== 1. Linux (WSL): de onde veio a configuração da eth0? =====
-Endereço obtido por DHCP aparece como 'dynamic' e com valid_lft em segundos.
-Aqui aparece 'valid_lft forever': o endereço foi configurado de forma fixa.
+Com systemd-networkd ou NetworkManager, um endereço obtido por DHCP aparece como 'dynamic'
+e com valid_lft em segundos. Aqui aparece 'valid_lft forever': o endereço foi configurado de forma fixa.
 $ ip addr show dev eth0
 2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1280 qdisc mq state UP group default qlen 1000
-    link/ether 00:15:5d:ac:54:8d brd ff:ff:ff:ff:ff:ff
-    altname enx00155dac548d
+    link/ether 00:15:5d:ac:57:5a brd ff:ff:ff:ff:ff:ff
+    altname enx00155dac575a
     inet 172.20.146.107/20 brd 172.20.159.255 scope global eth0
        valid_lft forever preferred_lft forever
-    inet6 fe80::215:5dff:feac:548d/64 scope link proto kernel_ll 
+    inet6 fe80::215:5dff:feac:575a/64 scope link proto kernel_ll 
        valid_lft forever preferred_lft forever
 
 Nenhum gerenciador de rede (systemd-networkd) controla as interfaces:
@@ -21,13 +21,18 @@ IDX LINK TYPE     OPERATIONAL SETUP
 2 links listed.
 
 Locais de lease dos clientes DHCP do Ubuntu (dhclient, NetworkManager, systemd-networkd):
-$ ls -la /var/lib/dhcp /var/lib/NetworkManager /run/systemd/netif/leases
+$ ls -la /var/lib/dhcp /var/lib/dhcpcd /var/lib/NetworkManager /run/systemd/netif/leases
 ls: cannot access '/var/lib/dhcp': No such file or directory
 ls: cannot access '/var/lib/NetworkManager': No such file or directory
 /run/systemd/netif/leases:
 total 0
-drwxr-xr-x 2 systemd-network systemd-network 40 Dec  9 19:24 .
-drwxr-xr-x 4 systemd-network systemd-network 80 Dec  9 19:24 ..
+drwxr-xr-x 2 systemd-network systemd-network 40 Dec  9 20:51 .
+drwxr-xr-x 4 systemd-network systemd-network 80 Dec  9 20:51 ..
+
+/var/lib/dhcpcd:
+total 8
+drwxr-xr-x  2 root root 4096 Jan  6  2026 .
+drwxr-xr-x 31 root root 4096 Apr 20  2026 ..
 
 $ pgrep -l 'dhclient|dhcpcd|udhcpc|NetworkManager' || echo 'nenhum cliente DHCP em execução'
 nenhum cliente DHCP em execução
@@ -35,7 +40,8 @@ nenhum cliente DHCP em execução
 $ journalctl -b --no-pager | grep -i dhcp || echo 'nenhuma mensagem de DHCP no log desde o boot'
 nenhuma mensagem de DHCP no log desde o boot
 
-Gateway e DNS do Linux foram entregues pelo próprio WSL, não por DHCP:
+Gateway e DNS do Linux foram entregues pelo próprio WSL, não por DHCP
+(uma rota default aprendida por DHCP apareceria com 'proto dhcp'; aqui ela é 'proto kernel'):
 $ ip route show default
 default via 172.20.144.1 dev eth0 proto kernel 
 
@@ -48,14 +54,16 @@ nameserver 10.255.255.254
 Teste: um DHCPDISCOVER em broadcast na eth0 para ver se existe servidor DHCP na rede do WSL.
 (o script só pergunta e mostra as ofertas; o aviso 'No targets' é normal porque não é uma varredura de hosts)
 $ nmap --script broadcast-dhcp-discover -e eth0 | tee /tmp/dhcp_discover.txt
-Starting Nmap 7.98 ( https://nmap.org ) at 2026-12-09 19:24 -0300
+Starting Nmap 7.98 ( https://nmap.org ) at 2026-12-09 20:59 -0300
 WARNING: No targets were specified, so 0 hosts scanned.
-Nmap done: 0 IP addresses (0 hosts up) scanned in 10.12 seconds
+Nmap done: 0 IP addresses (0 hosts up) scanned in 10.26 seconds
 
 >>> Nenhuma oferta DHCP recebida: não existe servidor DHCP na rede virtual do WSL
 
 ===== 2. Host Windows: lease DHCP real recebida do roteador de casa =====
-Trecho do adaptador Wi-Fi (sem MAC e sem os IPv6 globais do host):
+Trecho do adaptador Wi-Fi (MAC, DUID e IPv6 temporários removidos; IPv6 global ocultado).
+O primeiro par 'Concessão' vem logo depois do IPv6 global: é a lease DHCPv6 desse endereço.
+O segundo par vem depois do IPv4: é a lease DHCP do IPv4.
 $ ipconfig.exe /all
 Adaptador de Rede sem Fio Wi-Fi:
 
@@ -63,13 +71,15 @@ Adaptador de Rede sem Fio Wi-Fi:
    Descrição . . . . . . . . . . . . . . . . . : MediaTek Wi-Fi 6 MT7921 Wireless LAN Card
    DHCP Habilitado . . . . . . . . . . . . . . : Sim
    Configuração Automática Habilitada. . . . . : Sim
+   Endereço IPv6 . . . . . . . . . . : [IPv6 global ocultado]
    Concessão Obtida. . . . . . . . . . . . . . : quarta-feira, 9 de dezembro de 2026 18:53:04
-   Concessão Expira. . . . . . . . . . . . . . : quarta-feira, 9 de dezembro de 2026 20:23:04
+   Concessão Expira. . . . . . . . . . . . . . : quarta-feira, 9 de dezembro de 2026 21:53:03
+   Endereço IPv6 . . . . . . . . . . : [IPv6 global ocultado]
    Endereço IPv6 de link local . . . . . . . . : fe80::df82:8a3a:7026:485%3(Preferencial) 
    Endereço IPv4. . . . . . . .  . . . . . . . : 192.168.0.12(Preferencial) 
    Máscara de Sub-rede . . . . . . . . . . . . : 255.255.255.0
    Concessão Obtida. . . . . . . . . . . . . . : quarta-feira, 9 de dezembro de 2026 18:53:04
-   Concessão Expira. . . . . . . . . . . . . . : quarta-feira, 9 de dezembro de 2026 20:23:03
+   Concessão Expira. . . . . . . . . . . . . . : quarta-feira, 9 de dezembro de 2026 21:53:03
    Gateway Padrão. . . . . . . . . . . . . . . : fe80::[link-local do roteador ocultado]
                                                  192.168.0.1
    Servidor DHCP . . . . . . . . . . . . . . . : 192.168.0.1
@@ -83,3 +93,13 @@ Adaptador de Rede sem Fio Wi-Fi:
    Lista de pesquisa de sufixos DNS específicos da conexão:
                                                  home
 
+
+Duração da lease IPv4 e tempos de renovação, guardados pelo cliente DHCP do Windows no registro
+(Lease em segundos; os horários são Unix time, convertidos com date; só a lease ainda válida):
+$ powershell.exe Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\* (interface com DhcpIPAddress)
+   Endereço ........................: 192.168.0.12 (servidor DHCP 192.168.0.1)
+   Lease ...........................: 3600 s (60 min)
+   Obtida/renovada pela última vez .: 09/12/2026 20:53:04
+   T1 (renovação, 50% da lease) ....: 09/12/2026 21:23:04
+   T2 (rebind, 87,5% da lease) .....: 09/12/2026 21:45:34
+   Expira ..........................: 09/12/2026 21:53:04

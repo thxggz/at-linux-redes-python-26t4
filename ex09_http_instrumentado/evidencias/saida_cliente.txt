@@ -1,23 +1,31 @@
-127.0.0.1:58361  GET / HTTP/1.1                           -> HTTP/1.1 200 OK
-127.0.0.1:43777  GET /status HTTP/1.1                     -> HTTP/1.1 200 OK
-127.0.0.1:54935  GET /mensagens HTTP/1.1                  -> HTTP/1.1 200 OK
-127.0.0.1:39261  POST /mensagens HTTP/1.1                 -> HTTP/1.1 201 Created
-127.0.0.1:34589  POST /mensagens HTTP/1.1                 -> HTTP/1.1 201 Created
-127.0.0.1:53085  GET /mensagens HTTP/1.1                  -> HTTP/1.1 200 OK
-127.0.0.1:53857  DELETE /mensagens HTTP/1.1               -> HTTP/1.1 405 Method Not Allowed
-127.0.0.1:57957  PUT /status HTTP/1.1                     -> HTTP/1.1 405 Method Not Allowed
-127.0.0.1:34445  BREW /cafe HTTP/1.1                      -> HTTP/1.1 501 Not Implemented
-127.0.0.1:36745  POST /mensagens HTTP/1.1                 -> HTTP/1.1 411 Length Required
-127.0.0.1:36951  POST /mensagens HTTP/1.1                 -> HTTP/1.1 400 Bad Request
-127.0.0.1:32817  POST /mensagens HTTP/1.1                 -> HTTP/1.1 413 Payload Too Large
-127.0.0.1:38003  OLA SERVIDOR                             -> HTTP/1.1 400 Bad Request
-127.0.0.1:37765  GET / HTTP/2.0                           -> HTTP/1.1 505 HTTP Version Not Supported
-127.0.0.1:56169  GET /status HTTP/1.1                     -> HTTP/1.1 200 OK
-127.0.0.2:54565  GET /admin HTTP/1.1                      -> HTTP/1.1 404 Not Found
-127.0.0.2:45291  GET /wp-login.php HTTP/1.1               -> HTTP/1.1 404 Not Found
-127.0.0.2:53789  GET /.env HTTP/1.1                       -> HTTP/1.1 404 Not Found
-127.0.0.2:45357  GET /backup.zip HTTP/1.1                 -> HTTP/1.1 404 Not Found
-127.0.0.2:48219  GET /config.php HTTP/1.1                 -> HTTP/1.1 404 Not Found
-127.0.0.2:36939  GET /phpmyadmin HTTP/1.1                 -> HTTP/1.1 404 Not Found
+127.0.0.1:54017  GET / HTTP/1.1                           -> HTTP/1.1 200 OK
+127.0.0.1:50589  GET /status HTTP/1.1                     -> HTTP/1.1 200 OK
+127.0.0.1:60453  GET /mensagens HTTP/1.1                  -> HTTP/1.1 200 OK
+127.0.0.1:59985  POST /mensagens HTTP/1.1                 -> HTTP/1.1 201 Created
+127.0.0.1:34361  POST /mensagens HTTP/1.1                 -> HTTP/1.1 201 Created
+127.0.0.1:38933  GET /mensagens HTTP/1.1                  -> HTTP/1.1 200 OK
+127.0.0.1:54771  GET /mensagens/1 HTTP/1.1                -> HTTP/1.1 200 OK
+127.0.0.1:49007  HEAD /status HTTP/1.1                    -> HTTP/1.1 200 OK
+127.0.0.1:57501  GET /status?formato=json HTTP/1.1        -> HTTP/1.1 200 OK
+127.0.0.1:45439  GET /mensagens/99 HTTP/1.1               -> HTTP/1.1 404 Not Found
+127.0.0.1:46893  DELETE /mensagens HTTP/1.1               -> HTTP/1.1 405 Method Not Allowed
+127.0.0.1:57241  PUT /status HTTP/1.1                     -> HTTP/1.1 405 Method Not Allowed
+127.0.0.1:41311  BREW /cafe HTTP/1.1                      -> HTTP/1.1 501 Not Implemented
+127.0.0.1:40907  POST /mensagens HTTP/1.1                 -> HTTP/1.1 411 Length Required
+127.0.0.1:36733  POST /mensagens HTTP/1.1                 -> HTTP/1.1 400 Bad Request
+127.0.0.1:46315  POST /mensagens HTTP/1.1                 -> HTTP/1.1 400 Bad Request
+127.0.0.1:43517  POST /mensagens HTTP/1.1                 -> HTTP/1.1 400 Bad Request
+127.0.0.1:38709  POST /mensagens HTTP/1.1                 -> HTTP/1.1 400 Bad Request
+127.0.0.1:54709  POST /mensagens HTTP/1.1                 -> HTTP/1.1 413 Payload Too Large
+127.0.0.1:48363  OLA SERVIDOR                             -> HTTP/1.1 400 Bad Request
+127.0.0.1:50159  GET / HTTP/2.0                           -> HTTP/1.1 505 HTTP Version Not Supported
+127.0.0.1:57023  GET / HTTP/1.1                           -> HTTP/1.1 400 Bad Request
+127.0.0.1:33427  GET /status HTTP/1.1                     -> HTTP/1.1 200 OK
+127.0.0.2:45211  GET /admin HTTP/1.1                      -> HTTP/1.1 404 Not Found
+127.0.0.2:41391  GET /wp-login.php HTTP/1.1               -> HTTP/1.1 404 Not Found
+127.0.0.2:38621  GET /.env HTTP/1.1                       -> HTTP/1.1 404 Not Found
+127.0.0.2:35603  GET /backup.zip HTTP/1.1                 -> HTTP/1.1 404 Not Found
+127.0.0.2:52869  GET /config.php HTTP/1.1                 -> HTTP/1.1 404 Not Found
+127.0.0.2:50387  GET /phpmyadmin HTTP/1.1                 -> HTTP/1.1 404 Not Found
 
-21 requisições enviadas; respostas gravadas em evidencias/respostas_cliente.json
+29 requisições enviadas; respostas gravadas em evidencias/respostas_cliente.json

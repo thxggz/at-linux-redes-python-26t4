@@ -1,7 +1,7 @@
 ===== 7. Encerramento correto =====
 $ ss -tlnp '( sport = :9500 )'   (agente escutando)
 State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                         
-LISTEN 0      5            0.0.0.0:9500      0.0.0.0:*    users:(("python",pid=431,fd=4))
+LISTEN 0      5            0.0.0.0:9500      0.0.0.0:*    users:(("python",pid=831,fd=4))
 
 $ ss -tanp state established '( sport = :9500 or dport = :9500 )'   (nenhuma conexão presa)
 Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
@@ -9,9 +9,9 @@ Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
 $ ss -tanp state close-wait '( sport = :9500 or dport = :9500 )'   (nenhum socket esquecido sem close)
 Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
 
-Conexões já encerradas em TIME-WAIT (fechamento normal do TCP): 19
+Conexões já encerradas em TIME-WAIT (fechamento normal do TCP): 20
 
-$ kill -TERM 431
+$ kill -TERM 831
 agente terminou com código 0
 
 $ ss -tlnp '( sport = :9500 )'   (depois: porta liberada)
@@ -24,6 +24,6 @@ código de saída: 1
 
 $ ls -l relatorios/
 total 24
--rwxrwxrwx 1 kikea kikea 4442 Dec  9 19:55 relatorio_127.0.0.1_20261209_195526.json
--rwxrwxrwx 1 kikea kikea 4421 Dec  9 19:55 relatorio_127.0.0.1_20261209_195531.json
--rwxrwxrwx 1 kikea kikea 4726 Dec  9 19:55 relatorio_172.20.146.107_20261209_195521.json
+-rwxrwxrwx 1 kikea kikea 4442 Dec  9 20:44 relatorio_127.0.0.1_20261209_204447.json
+-rwxrwxrwx 1 kikea kikea 4421 Dec  9 20:44 relatorio_127.0.0.1_20261209_204452.json
+-rwxrwxrwx 1 kikea kikea 4726 Dec  9 20:44 relatorio_172.20.146.107_20261209_204442.json

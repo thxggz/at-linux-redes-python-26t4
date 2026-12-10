@@ -56,6 +56,9 @@ except (UnicodeDecodeError, json.JSONDecodeError):
     print("Falha: a resposta não é um JSON válido")
     sys.exit(1)
 
+if not isinstance(resposta, dict) or not isinstance(resposta.get("relatorio", {}), dict):
+    print("Falha: a resposta não está no formato esperado")
+    sys.exit(1)
 if resposta.get("status") != "ok":
     print(f"Agente recusou a requisição: {resposta.get('codigo')} - {resposta.get('detalhe')}")
     sys.exit(2)
@@ -69,7 +72,7 @@ with open(caminho, "w", encoding="utf-8") as arq:
 print(f"Relatório recebido ({len(dados)} bytes) e salvo em {caminho}")
 
 # Resumo na tela, seção por seção (uma coleta que falhou aparece com a chave "erro")
-for secao, valor in resposta["relatorio"].items():
+for secao, valor in resposta.get("relatorio", {}).items():
     if isinstance(valor, list):
         print(f"  {secao}:")
         for item in valor:

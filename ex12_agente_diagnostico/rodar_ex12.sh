@@ -5,7 +5,7 @@
 
 PASTA=$(cd "$(dirname "$0")" && pwd)
 PY="$PASTA/../venv/bin/python"
-PYTHON_WINDOWS=/mnt/c/Python312/python.exe
+PYTHON_WINDOWS=${PYTHON_WINDOWS:-/mnt/c/Python312/python.exe}   # Python do Windows (pode trocar pela variável)
 cd "$PASTA"
 mkdir -p evidencias relatorios
 rm -f relatorios/*.json
@@ -18,7 +18,8 @@ systemctl start ssh    # o SSH do Ex. 6 em escuta, para aparecer no relatório
 # (no WSL as conexões vindas do Windows chegam com o IP do gateway)
 "$PY" -u agente_servidor.py --porta 9500 --permitidos "127.0.0.1,$GATEWAY" > evidencias/log_agente.txt 2>&1 &
 AGENTE=$!
-until grep -q "aguardando" evidencias/log_agente.txt 2>/dev/null; do sleep 0.5; done
+for i in $(seq 40); do grep -q "aguardando" evidencias/log_agente.txt 2>/dev/null && break; sleep 0.5; done
+grep -q "aguardando" evidencias/log_agente.txt || { echo "o agente não subiu:"; cat evidencias/log_agente.txt; exit 1; }
 
 {
     echo "===== 1. Requisição válida feita do Windows (consulta remota ao agente no WSL) ====="

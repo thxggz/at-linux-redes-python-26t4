@@ -9,7 +9,11 @@ CHAVE_WIN='C:\Users\kikea\.ssh\at_redes_ed25519'
 CHAVE_PUB="/mnt/c/Users/kikea/.ssh/at_redes_ed25519.pub"
 SSH_KEYGEN_WIN="/mnt/c/Windows/System32/OpenSSH/ssh-keygen.exe"
 
+echo "Ex. 6 - Preparação do SSH - $(date '+%d/%m/%Y %H:%M:%S')"
+echo
+
 # 1. Sobe o servidor SSH (mesmo comando da aula)
+echo "\$ systemctl start ssh && systemctl is-active ssh"
 systemctl start ssh
 systemctl is-active ssh
 

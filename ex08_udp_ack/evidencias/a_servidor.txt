@@ -1,14 +1,14 @@
-[19:37:33.034] Servidor UDP aguardando em 127.0.0.1:5000 (perder=['3'] perder_ack=['4'])
-[19:37:34.019] ID 1 recebido de ('127.0.0.1', 56514): 'Mensagem 1'
-[19:37:34.019] ACK:1 enviado para ('127.0.0.1', 56514)
-[19:37:34.020] ID 2 recebido de ('127.0.0.1', 56514): 'Mensagem 2'
-[19:37:34.020] ACK:2 enviado para ('127.0.0.1', 56514)
-[19:37:34.021] ID 3 recebido de ('127.0.0.1', 56514) -> DESCARTADO (perda simulada na ida, sem ACK)
-[19:37:35.022] ID 3 recebido de ('127.0.0.1', 56514): 'Mensagem 3'
-[19:37:35.023] ACK:3 enviado para ('127.0.0.1', 56514)
-[19:37:35.024] ID 4 recebido de ('127.0.0.1', 56514): 'Mensagem 4'
-[19:37:35.024] ACK:4 NÃO enviado (perda simulada do ACK na volta)
-[19:37:36.025] ID 4 recebido de ('127.0.0.1', 56514) -> DUPLICADO (já processado), só reenvio o ACK
-[19:37:36.026] ACK:4 enviado para ('127.0.0.1', 56514)
-[19:37:36.027] ID 5 recebido de ('127.0.0.1', 56514): 'Mensagem 5'
-[19:37:36.028] ACK:5 enviado para ('127.0.0.1', 56514)
+[20:43:42.477] Servidor UDP aguardando em 127.0.0.1:5000 (perder=['3'] perder_ack=['4'])
+[20:43:43.484] ID 1 (envio original) recebido de 127.0.0.1:38517: 'Mensagem 1'
+[20:43:43.485] ACK:1 enviado para 127.0.0.1:38517
+[20:43:43.486] ID 2 (envio original) recebido de 127.0.0.1:38517: 'Mensagem 2'
+[20:43:43.487] ACK:2 enviado para 127.0.0.1:38517
+[20:43:43.487] ID 3 (envio original) recebido de 127.0.0.1:38517 -> DESCARTADO (perda simulada na ida, sem ACK)
+[20:43:44.488] ID 3 (RETRANSMISSÃO, tentativa 2) recebido de 127.0.0.1:38517: 'Mensagem 3'
+[20:43:44.489] ACK:3 enviado para 127.0.0.1:38517
+[20:43:44.489] ID 4 (envio original) recebido de 127.0.0.1:38517: 'Mensagem 4'
+[20:43:44.490] ACK:4 NÃO enviado (perda simulada do ACK na volta)
+[20:43:45.491] ID 4 (RETRANSMISSÃO, tentativa 2) recebido de 127.0.0.1:38517 -> DUPLICADO (já processado), só reenvio o ACK
+[20:43:45.492] ACK:4 enviado para 127.0.0.1:38517
+[20:43:45.492] ID 5 (envio original) recebido de 127.0.0.1:38517: 'Mensagem 5'
+[20:43:45.493] ACK:5 enviado para 127.0.0.1:38517

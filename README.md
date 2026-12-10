@@ -61,7 +61,7 @@ sudo bash ex11_inventario_portas/rodar_ex11.sh
 sudo bash ex12_agente_diagnostico/rodar_ex12.sh
 ```
 
-Os Ex. 3 (lease do Windows), 6 (cliente SSH), 11 (acesso de outra máquina) e 12 (cliente remoto) também usam programas do Windows chamados de dentro do WSL (`ipconfig.exe`, `ssh.exe`, `curl.exe` e o `python.exe` do Windows).
+Os Ex. 3 (lease do Windows), 6 (cliente SSH), 11 (acesso de outra máquina) e 12 (cliente remoto) também usam programas do Windows chamados de dentro do WSL (`ipconfig.exe`, `powershell.exe`, `ssh.exe`, `curl.exe` e o `python.exe` do Windows).
 
 Também dá para rodar as partes separadamente, em terminais diferentes (exemplos a partir da pasta de cada exercício):
 
@@ -90,7 +90,7 @@ sudo ../venv/bin/python captura_analise.py 30     # e, durante a captura: bash g
 sudo ../venv/bin/python inventario_nmap.py 127.0.0.1 <ip_da_eth0> [--portas 1-10000]
 
 # Ex. 12
-sudo ../venv/bin/python agente_servidor.py --permitidos 127.0.0.1,<ip_do_windows>
+sudo ../venv/bin/python agente_servidor.py --permitidos 127.0.0.1,<ip_do_gateway_do_wsl>   # o Windows chega com o IP do gateway (172.20.144.1)
 python agente_cliente.py <ip_do_agente> --dominio example.org --portas 20-1024
 python3 testes_invalidos.py
 ```

@@ -1,4 +1,4 @@
-Ex. 6 - Alteração controlada do sshd_config - 09/12/2026 19:30:56
+Ex. 6 - Alteração controlada do sshd_config - 09/12/2026 20:43:19
 
 ===== 1. Antes da alteração =====
 $ grep -n 'PasswordAuthentication' /etc/ssh/sshd_config
@@ -53,10 +53,10 @@ kikea@172.20.146.107: Permission denied (publickey).
 $ ssh.exe -i at_redes_ed25519 kikea@172.20.146.107 'echo login com chave OK: $(whoami)@$(hostname)'   (executado no Windows)
 login com chave OK: kikea@KIKIN-NOTEBOOK
 
-$ journalctl -u ssh --since '2026-12-09 19:30:56' --no-pager | grep -E 'Reload|Received SIGHUP'
-Dec 09 19:30:56 KIKIN-NOTEBOOK systemd[1]: Reloading ssh.service - OpenBSD Secure Shell server...
-Dec 09 19:30:56 KIKIN-NOTEBOOK sshd[367]: Received SIGHUP; restarting.
-Dec 09 19:30:56 KIKIN-NOTEBOOK systemd[1]: Reloaded ssh.service - OpenBSD Secure Shell server.
+$ journalctl -u ssh --since '2026-12-09 20:43:19' --no-pager | grep -E 'Reload|Received SIGHUP'
+Dec 09 20:43:19 KIKIN-NOTEBOOK systemd[1]: Reloading ssh.service - OpenBSD Secure Shell server...
+Dec 09 20:43:19 KIKIN-NOTEBOOK sshd[469]: Received SIGHUP; restarting.
+Dec 09 20:43:19 KIKIN-NOTEBOOK systemd[1]: Reloaded ssh.service - OpenBSD Secure Shell server.
 
 ===== 5. Rollback =====
 $ cp -p /etc/ssh/sshd_config.bak_ex06 /etc/ssh/sshd_config

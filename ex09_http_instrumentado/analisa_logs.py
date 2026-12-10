@@ -1,6 +1,7 @@
 # Ex. 9 - Análise do log estruturado do servidor HTTP (logs/acessos.log, uma linha JSON por requisição)
 #   1) endpoint mais acessado
-#   2) métodos inválidos (405 = método não permitido no endpoint, 501 = método desconhecido)
+#   2) métodos inválidos (405 = método não permitido no endpoint, 501 = método desconhecido,
+#      e linhas de requisição malformadas, em que o primeiro campo nem é um método HTTP)
 #   3) anomalia definida: um mesmo IP com 5 ou mais respostas 404 = varredura de caminhos
 # Uso: python3 analisa_logs.py
 
@@ -9,6 +10,17 @@ from collections import Counter
 
 ARQUIVO_LOG = "logs/acessos.log"
 LIMITE_404 = 5
+METODOS_CONHECIDOS = ["GET", "HEAD", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"]
+
+
+def motivo_invalido(e):
+    if e["status"] == 405:
+        return "método não permitido neste endpoint"
+    if e["status"] == 501:
+        return "método desconhecido pelo servidor"
+    if e["metodo"] not in METODOS_CONHECIDOS + ["-"]:
+        return "linha de requisição malformada"
+    return ""
 
 entradas = []
 with open(ARQUIVO_LOG, encoding="utf-8") as arq:
@@ -33,10 +45,9 @@ print(f"   -> Mais acessado: {mais_acessado} ({qtd} de {len(entradas)} requisiç
 
 # 2. Métodos inválidos
 print("\n2) Métodos inválidos")
-invalidos = [e for e in entradas if e["status"] in (405, 501)]
+invalidos = [e for e in entradas if motivo_invalido(e)]
 for e in invalidos:
-    motivo = "método não permitido neste endpoint" if e["status"] == 405 else "método desconhecido pelo servidor"
-    print(f"   {e['timestamp']}  {e['ip']}  {e['metodo']:<7} {e['endpoint']:<11} -> {e['status']} ({motivo})")
+    print(f"   {e['timestamp']}  {e['ip']}  {e['metodo']:<7} {e['endpoint']:<11} -> {e['status']} ({motivo_invalido(e)})")
 contagem = Counter(e["metodo"] for e in invalidos)
 print(f"   -> {len(invalidos)} requisições com método inválido: "
       + ", ".join(f"{m}={q}" for m, q in contagem.most_common()))

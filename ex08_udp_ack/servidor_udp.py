@@ -1,5 +1,6 @@
 # Ex. 8 - Servidor UDP com confirmação explícita (ACK)
-# Mensagem recebida: "id:texto"   ->   resposta: "ACK:id"
+# Mensagem recebida: "id:tentativa:texto"   ->   resposta: "ACK:id"
+# A tentativa 1 é o envio original; 2 em diante são retransmissões do cliente.
 #
 # O UDP não garante entrega, então quem garante é a aplicação: o servidor confirma cada ID
 # e o cliente retransmite se o ACK não chegar. Para ter um cenário de perda controlado no
@@ -40,24 +41,30 @@ with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
         dados, addr = sock.recvfrom(1024)
         msg = dados.decode("utf-8", errors="replace")
 
-        # Validação do formato "id:texto"
-        if ":" not in msg:
-            log(f"Datagrama inválido de {addr}: {msg!r} (sem ID), descartado")
+        # Validação do formato "id:tentativa:texto"
+        partes = msg.split(":", 2)
+        if len(partes) != 3 or not partes[0].isdecimal() or not partes[1].isdecimal():
+            log(f"Datagrama inválido de {addr}: {msg!r} (formato esperado id:tentativa:texto), descartado")
             continue
-        msg_id, texto = msg.split(":", 1)
+        msg_id, tentativa, texto = partes
         chave = (addr, msg_id)
+        if tentativa == "1":
+            envio = "envio original"
+        else:
+            envio = f"RETRANSMISSÃO, tentativa {tentativa}"
+        origem = f"{addr[0]}:{addr[1]}"
 
         # Perda simulada na ida: finge que o datagrama não chegou
         if msg_id in perder and chave not in msgs_perdidas:
             msgs_perdidas.add(chave)
-            log(f"ID {msg_id} recebido de {addr} -> DESCARTADO (perda simulada na ida, sem ACK)")
+            log(f"ID {msg_id} ({envio}) recebido de {origem} -> DESCARTADO (perda simulada na ida, sem ACK)")
             continue
 
         if chave in recebidos:
-            log(f"ID {msg_id} recebido de {addr} -> DUPLICADO (já processado), só reenvio o ACK")
+            log(f"ID {msg_id} ({envio}) recebido de {origem} -> DUPLICADO (já processado), só reenvio o ACK")
         else:
             recebidos.add(chave)
-            log(f"ID {msg_id} recebido de {addr}: {texto!r}")
+            log(f"ID {msg_id} ({envio}) recebido de {origem}: {texto!r}")
 
         # Perda simulada na volta: processa mas o ACK "se perde"
         if msg_id in perder_ack and chave not in acks_perdidos:
@@ -66,4 +73,4 @@ with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
             continue
 
         sock.sendto(f"ACK:{msg_id}".encode("utf-8"), addr)
-        log(f"ACK:{msg_id} enviado para {addr}")
+        log(f"ACK:{msg_id} enviado para {origem}")

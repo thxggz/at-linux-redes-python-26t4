@@ -1,33 +1,33 @@
-Ex. 6 - Validação do serviço SSH - 09/12/2026 19:30:51
+Ex. 6 - Validação do serviço SSH - 09/12/2026 20:43:14
 
 ===== 1. Estado do serviço =====
 $ systemctl status ssh --no-pager | head -12
 ● ssh.service - OpenBSD Secure Shell server
      Loaded: loaded (/usr/lib/systemd/system/ssh.service; disabled; preset: enabled)
-     Active: active (running) since Wed 2026-12-09 19:30:34 -03; 17s ago
- Invocation: 826f4a2ae107462ea8c23893481da07f
+     Active: active (running) since Wed 2026-12-09 20:43:14 -03; 140ms ago
+ Invocation: b8c07d9b1de240cd85efc1a46a6eb61d
 TriggeredBy: ● ssh.socket
        Docs: man:sshd(8)
              man:sshd_config(5)
-    Process: 365 ExecStartPre=/usr/sbin/sshd -t (code=exited, status=0/SUCCESS)
-    Process: 567 ExecReload=/usr/sbin/sshd -t (code=exited, status=0/SUCCESS)
-    Process: 569 ExecReload=/bin/kill -HUP $MAINPID (code=exited, status=0/SUCCESS)
-   Main PID: 367 (sshd)
+    Process: 466 ExecStartPre=/usr/sbin/sshd -t (code=exited, status=0/SUCCESS)
+   Main PID: 469 (sshd)
       Tasks: 1 (limit: 4508)
+     Memory: 1.6M (peak: 2.6M)
+        CPU: 18ms
 
 $ systemctl status ssh.socket --no-pager | head -6
 ● ssh.socket - OpenBSD Secure Shell server socket
      Loaded: loaded (/usr/lib/systemd/system/ssh.socket; enabled; preset: enabled)
-     Active: active (running) since Wed 2026-12-09 19:30:33 -03; 18s ago
- Invocation: 2a4fae4d803d4aa58de5543c078e85b5
+     Active: active (running) since Wed 2026-12-09 20:43:02 -03; 12s ago
+ Invocation: 5e149aaae2194cdab072961fa5ccb569
    Triggers: ● ssh.service
      Listen: 0.0.0.0:22 (Stream)
 
 ===== 2. Porta em escuta =====
 $ ss -tlnp '( sport = :22 )'
 State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                                               
-LISTEN 0      4096         0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=367,fd=3),("systemd",pid=1,fd=75))
-LISTEN 0      4096            [::]:22           [::]:*    users:(("sshd",pid=367,fd=4),("systemd",pid=1,fd=76))
+LISTEN 0      4096         0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=469,fd=3),("systemd",pid=1,fd=73))
+LISTEN 0      4096            [::]:22           [::]:*    users:(("sshd",pid=469,fd=4),("systemd",pid=1,fd=74))
 
 $ netstat -tlnp | grep ':22 '
 tcp        0      0 0.0.0.0:22              0.0.0.0:*               LISTEN      1/init              
@@ -35,14 +35,14 @@ tcp6       0      0 :::22                   :::*                    LISTEN      
 
 ===== 3. Processo associado =====
 $ pgrep -a sshd
-367 sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups
+469 sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups
 
 $ lsof -nP -iTCP:22 -sTCP:LISTEN
 COMMAND PID USER FD   TYPE DEVICE SIZE/OFF NODE NAME
-systemd   1 root 75u  IPv4  28377      0t0  TCP *:22 (LISTEN)
-systemd   1 root 76u  IPv6  16178      0t0  TCP *:22 (LISTEN)
-sshd    367 root  3u  IPv4  28377      0t0  TCP *:22 (LISTEN)
-sshd    367 root  4u  IPv6  16178      0t0  TCP *:22 (LISTEN)
+systemd   1 root 73u  IPv4  14921      0t0  TCP *:22 (LISTEN)
+systemd   1 root 74u  IPv6  11257      0t0  TCP *:22 (LISTEN)
+sshd    469 root  3u  IPv4  14921      0t0  TCP *:22 (LISTEN)
+sshd    469 root  4u  IPv6  11257      0t0  TCP *:22 (LISTEN)
 
 ===== 4. Conexão remota controlada (Windows -> Linux 172.20.146.107) =====
 $ ssh.exe -i at_redes_ed25519 kikea@172.20.146.107 '<comandos>'   (executado no Windows)
@@ -50,17 +50,17 @@ $ ssh.exe -i at_redes_ed25519 kikea@172.20.146.107 '<comandos>'   (executado no 
 KIKIN-NOTEBOOK
 kikea
 uid=1000(kikea) gid=1000(kikea) groups=1000(kikea),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),100(users)
- 19:30:52 up 3 min,  2 users,  load average: 0.01, 0.02, 0.00
-SSH_CONNECTION=172.20.144.1 56446 172.20.146.107 22
+ 20:43:14 up 1 min,  2 users,  load average: 0.16, 0.03, 0.01
+SSH_CONNECTION=172.20.144.1 58299 172.20.146.107 22
 
 Lado do servidor, com a sessão aberta:
 $ ss -tnp '( sport = :22 )'
 State Recv-Q Send-Q  Local Address:Port Peer Address:Port Process                                                             
-ESTAB 0      0      172.20.146.107:22   172.20.144.1:56446 users:(("sshd-session",pid=721,fd=9),("sshd-session",pid=655,fd=9))
+ESTAB 0      0      172.20.146.107:22   172.20.144.1:58299 users:(("sshd-session",pid=573,fd=9),("sshd-session",pid=507,fd=9))
 
 
 Log do servidor SSH:
-$ journalctl -u ssh --since '2026-12-09 19:30:52' --no-pager | grep -E 'Accepted|session opened|Disconnected|closed'
-Dec 09 19:30:52 KIKIN-NOTEBOOK sshd-session[655]: Accepted publickey for kikea from 172.20.144.1 port 56446 ssh2: ED25519 SHA256:LkS2W/8eqGIcm4yjzvjUA7vA9WCWpt7n/9Z0GwRYi38
-Dec 09 19:30:52 KIKIN-NOTEBOOK sshd-session[655]: pam_unix(sshd:session): session opened for user kikea(uid=1000) by kikea(uid=0)
+$ journalctl -u ssh --since '2026-12-09 20:43:14' --no-pager | grep -E 'Accepted|session opened|Disconnected|closed'
+Dec 09 20:43:14 KIKIN-NOTEBOOK sshd-session[507]: Accepted publickey for kikea from 172.20.144.1 port 58299 ssh2: ED25519 SHA256:LkS2W/8eqGIcm4yjzvjUA7vA9WCWpt7n/9Z0GwRYi38
+Dec 09 20:43:14 KIKIN-NOTEBOOK sshd-session[507]: pam_unix(sshd:session): session opened for user kikea(uid=1000) by kikea(uid=0)
 

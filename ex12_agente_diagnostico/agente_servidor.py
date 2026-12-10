@@ -22,7 +22,7 @@ from protocolo import enviar_mensagem, receber_mensagem
 
 HOST = "0.0.0.0"
 TAMANHO_MAX_REQUISICAO = 4096   # bytes
-TIMEOUT_LEITURA = 5             # segundos esperando a requisição completa
+TIMEOUT_LEITURA = 5             # segundos, no total, esperando a requisição completa
 MAX_PORTAS = 1024               # tamanho máximo da faixa da varredura
 CAMPOS_PERMITIDOS = ["comando", "dominio", "portas"]
 COMANDOS_PERMITIDOS = ["diagnostico"]
@@ -56,7 +56,8 @@ def ler_faixa(texto):
     inicio, _, fim = texto.partition("-")
     if fim == "":
         fim = inicio
-    if not inicio.isdigit() or not fim.isdigit():
+    # isascii + isdecimal: só dígitos 0-9 (isdigit aceitaria "²", que o int() não converte)
+    if not (inicio.isascii() and inicio.isdecimal() and fim.isascii() and fim.isdecimal()):
         return None
     inicio, fim = int(inicio), int(fim)
     if not 1 <= inicio <= fim <= 65535:
@@ -125,11 +126,21 @@ def responder_erro(conn, codigo, detalhe):
 
 
 def fechar(conn):
-    # Envia FIN e descarta o que o cliente ainda mandar; assim a resposta não se perde com um RST
+    # Envia FIN e descarta o que o cliente ainda mandar; assim a resposta não se perde com um RST.
+    # O descarte tem limite (2 s e 64 KB) para um cliente que continua enviando não prender o agente.
     try:
         conn.shutdown(socket.SHUT_WR)
-        while conn.recv(1024):
-            pass
+        limite = time.monotonic() + 2
+        descartados = 0
+        while descartados < 65536:
+            restante = limite - time.monotonic()
+            if restante <= 0:
+                break
+            conn.settimeout(restante)
+            pedaco = conn.recv(4096)
+            if not pedaco:
+                break
+            descartados += len(pedaco)
     except OSError:
         pass
 
@@ -141,7 +152,7 @@ def atender(conn, endereco, permitidos, porta_agente):
         responder_erro(conn, "IP_NAO_PERMITIDO", f"{ip} não está na lista de clientes permitidos")
         return
     try:
-        dados = receber_mensagem(conn, TAMANHO_MAX_REQUISICAO)
+        dados = receber_mensagem(conn, TAMANHO_MAX_REQUISICAO, TIMEOUT_LEITURA)
     except socket.timeout:
         responder_erro(conn, "TIMEOUT", f"requisição não chegou completa em {TIMEOUT_LEITURA} s")
         return
@@ -203,6 +214,9 @@ with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as servidor:
                     atender(conn, endereco, permitidos, args.porta)
                 except OSError as e:
                     log(f"  falha de rede com o cliente: {e}")
+                except Exception as e:
+                    # Qualquer erro inesperado fica no log, mas o agente continua atendendo
+                    log(f"  erro inesperado ao atender: {type(e).__name__}: {e}")
                 fechar(conn)
             log(f"Conexão com {endereco[0]}:{endereco[1]} fechada")
     except (KeyboardInterrupt, SystemExit) as motivo:
